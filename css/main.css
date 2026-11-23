@@ -63,13 +63,6 @@
 
 /* 3. Шар компонентів інтерфейсу */
 @layer components {
-  .card {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-  }
-
   .nav-link[aria-current="page"],
   .site-nav a[aria-current="page"] {
     color: var(--color-primary);
@@ -231,6 +224,49 @@
   .chip:has(.chip__input:focus-visible) .chip__label {
     outline: 3px solid var(--color-primary);
     outline-offset: 2px;
+  }
+
+  /* Крок 4: Картка-стовпчик із притиснутим низом та перелік карток */
+  .catalog__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    gap: var(--space-s);
+  }
+
+  .card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+
+  .card__title,
+  .card__text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    margin-block-start: auto;
+    padding-top: var(--space-s);
   }
 }
 
