@@ -268,6 +268,67 @@
     margin-block-start: auto;
     padding-top: var(--space-s);
   }
+
+  /* Крок 5: Сторінка деталей, форми та таблиця адміністрування */
+  .page-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-block: var(--space-md);
+  }
+
+  .details-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-l);
+    margin-block: var(--space-md);
+  }
+
+  .details-layout__media {
+    flex: 1 1 18rem;
+    min-inline-size: 0;
+  }
+
+  .details-layout__specs {
+    flex: 1 1 20rem;
+    min-inline-size: 0;
+  }
+
+  .specs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-md);
+    padding-block: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .specs-row dt {
+    flex: 0 0 11rem;
+    min-inline-size: 0;
+    font-weight: bold;
+  }
+
+  .specs-row dd {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  .rating-group,
+  .form__actions,
+  .table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .form__checkbox-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
 }
 
 /* 4. Шар допоміжних утиліт */

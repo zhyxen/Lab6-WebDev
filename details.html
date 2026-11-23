@@ -31,14 +31,40 @@
             <span>Олена Коваль</span>
         </nav>
 
-        <section class="specialist-details">
+        <nav class="page-jump-nav" aria-label="На цій сторінці">
+            <a href="#details-info">Про спеціаліста</a>
+            <a href="#details-specs">Характеристики</a>
+            <a href="#review-form">Залишити відгук</a>
+        </nav>
+
+        <section class="specialist-details" id="details-info">
             <h2>Олена Коваль — Когнітивно-поведінкова терапія (КПТ)</h2>
-            <p class="specialist-bio">
-                Олена має вищу психологічну освіту та понад 6 років практичного досвіду у сфері когнітивно-поведінкової терапії. Допомагає впоратися з тривожними станами та вигоранням.
-            </p>
+
+            <div class="details-layout">
+                <div class="details-layout__media">
+                    <p class="specialist-bio">
+                        Олена має вищу психологічну освіту та понад 6 років практичного досвіду у сфері когнітивно-поведінкової терапії. Допомагає впоратися з тривожними станами, емоційним вигоранням та адаптацією до змін.
+                    </p>
+                </div>
+
+                <dl class="details-layout__specs" id="details-specs">
+                    <div class="specs-row">
+                        <dt>Напрям роботи</dt>
+                        <dd>Когнітивно-поведінкова терапія (КПТ)</dd>
+                    </div>
+                    <div class="specs-row">
+                        <dt>Формат сесій</dt>
+                        <dd>Онлайн та очно в студії «USVIDOM» (м. Буча)</dd>
+                    </div>
+                    <div class="specs-row">
+                        <dt>Вартість сесії</dt>
+                        <dd>1500 грн</dd>
+                    </div>
+                </dl>
+            </div>
         </section>
 
-        <section class="review-section">
+        <section class="review-section" id="review-form">
             <h3 class="review-section__title">Залишити відгук про консультацію</h3>
             <form class="form">
                 <div class="form__field-group">
@@ -53,11 +79,13 @@
 
                 <fieldset class="form__fieldset">
                     <legend class="form__legend">Оцінка якості консультації (від 1 до 5)</legend>
-                    <label><input type="radio" name="rating" value="1"> 1</label>
-                    <label><input type="radio" name="rating" value="2"> 2</label>
-                    <label><input type="radio" name="rating" value="3"> 3</label>
-                    <label><input type="radio" name="rating" value="4"> 4</label>
-                    <label><input type="radio" name="rating" value="5" checked> 5</label>
+                    <div class="rating-group">
+                        <label><input type="radio" name="rating" value="1"> 1</label>
+                        <label><input type="radio" name="rating" value="2"> 2</label>
+                        <label><input type="radio" name="rating" value="3"> 3</label>
+                        <label><input type="radio" name="rating" value="4"> 4</label>
+                        <label><input type="radio" name="rating" value="5" checked> 5</label>
+                    </div>
                 </fieldset>
 
                 <div class="form__field-group">
@@ -71,7 +99,10 @@
                     </label>
                 </div>
 
-                <button class="button button--primary" type="submit">Надіслати відгук</button>
+                <div class="form__actions">
+                    <button class="button button--primary" type="submit">Надіслати відгук</button>
+                    <button class="button button--secondary" type="reset">Очистити</button>
+                </div>
             </form>
         </section>
     </main>
