@@ -7,22 +7,28 @@
 </head>
 <body>
     <header class="site-header">
-        <h1 class="site-header__title">Психологічна студія «USVIDOM»</h1>
-        <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
-        
-        <nav class="site-nav">
+        <div class="site-header__brand">
+            <h1 class="site-header__title">Психологічна студія «USVIDOM»</h1>
+            <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+        </div>
+
+        <nav class="site-nav" aria-label="Основна навігація">
             <a href="index.html" aria-current="page">Каталог</a>
             <a href="about.html">Про проєкт</a>
             <a href="admin.html">Адміністрування</a>
         </nav>
+
+        <form class="site-header__search" role="search" action="#">
+            <label for="header-search">Пошук</label>
+            <input id="header-search" type="search" placeholder="Пошук у студії...">
+        </form>
     </header>
 
     <main class="site-main">
         <section class="catalog">
             <h2 class="catalog__title">Наші спеціалісти та послуги</h2>
-            
+
             <div class="catalog__grid">
-                <!-- Картка 1 -->
                 <article class="card">
                     <span class="card__badge" data-category="cbt">Когнітивно-поведінкова терапія</span>
                     <h3 class="card__title"><a href="details.html">Олена Коваль</a></h3>
@@ -31,7 +37,6 @@
                     <a class="card__link" href="details.html">Детальніше</a>
                 </article>
 
-                <!-- Картка 2 (недоступна, для перевірки :has()) -->
                 <article class="card" data-in-stock="false">
                     <span class="card__badge" data-category="body">Тілесні практики</span>
                     <h3 class="card__title">Олександр Мельник</h3>
@@ -45,6 +50,7 @@
 
     <footer class="site-footer">
         <p>&copy; 2026 Студія USVIDOM, Буча. Усі права захищено.</p>
+        <p>Контакти: м. Буча · Психологічна студія «USVIDOM»</p>
     </footer>
 </body>
 </html>

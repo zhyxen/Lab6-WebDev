@@ -7,18 +7,36 @@
 </head>
 <body>
     <header class="site-header">
-        <nav class="site-nav">
+        <div class="site-header__brand">
+            <p class="site-header__title">Психологічна студія «USVIDOM»</p>
+            <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+        </div>
+
+        <nav class="site-nav" aria-label="Основна навігація">
             <a href="index.html">Каталог</a>
             <a href="about.html">Про проєкт</a>
             <a href="admin.html">Адміністрування</a>
         </nav>
+
+        <form class="site-header__search" role="search" action="#">
+            <label for="edit-search">Пошук</label>
+            <input id="edit-search" type="search" placeholder="Пошук у студії...">
+        </form>
     </header>
 
     <main class="site-main">
+        <nav class="breadcrumbs" aria-label="Хлібні крихти">
+            <a href="index.html">Головна</a>
+            <span class="breadcrumbs__sep" aria-hidden="true">/</span>
+            <a href="admin.html">Адміністрування</a>
+            <span class="breadcrumbs__sep" aria-hidden="true">/</span>
+            <span>Редагування</span>
+        </nav>
+
         <h2>Форма редагування спеціаліста</h2>
         <form class="form">
             <input type="hidden" name="itemId" value="1">
-            
+
             <div class="form__field-group">
                 <label class="form__label" for="edit-title">ПІБ / Назва спеціаліста:</label>
                 <input class="form__input" type="text" id="edit-title" name="title" value="Олена Коваль" required>
@@ -38,6 +56,7 @@
 
     <footer class="site-footer">
         <p>&copy; 2026 Студія USVIDOM</p>
+        <p>м. Буча · Психологічна студія «USVIDOM»</p>
     </footer>
 </body>
 </html>
