@@ -58,6 +58,21 @@
     font-family: var(--font-family-base);
     font-size: var(--font-size-base);
     line-height: var(--line-height-base);
+    overflow-x: clip;
+  }
+
+  .site-main {
+    padding-inline: var(--space-md);
+    min-inline-size: 0;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    font: inherit;
   }
 }
 
@@ -90,19 +105,24 @@
     padding: var(--space-md);
     background-color: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
+    min-inline-size: 0;
   }
 
   .site-header__brand {
+    flex: 1 1 14rem;
     min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .site-header__title {
     font-size: 1.5rem;
+    overflow-wrap: anywhere;
   }
 
   .site-header__subtitle {
     color: var(--color-text-muted);
     font-size: 0.95rem;
+    overflow-wrap: anywhere;
   }
 
   .site-nav {
@@ -110,12 +130,14 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-md);
+    min-inline-size: 0;
   }
 
   .site-nav a {
     text-decoration: none;
     color: var(--color-text);
     padding-block: var(--space-xs);
+    overflow-wrap: anywhere;
   }
 
   .site-header__search {
@@ -125,6 +147,7 @@
     gap: var(--space-s);
     margin-inline-start: auto;
     min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   .breadcrumbs {
@@ -133,6 +156,7 @@
     align-items: center;
     gap: var(--space-xs);
     margin-block: var(--space-md);
+    min-inline-size: 0;
   }
 
   .breadcrumbs > * {
@@ -149,6 +173,12 @@
     margin-top: var(--space-l);
     background-color: var(--color-surface);
     border-top: 1px solid var(--color-border);
+    min-inline-size: 0;
+  }
+
+  .site-footer > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   /* Крок 3: Панель фільтрів і чипи на радіокнопках */
@@ -162,6 +192,7 @@
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+    min-inline-size: 0;
   }
 
   .filters-bar__control,
@@ -170,9 +201,11 @@
     flex-direction: column;
     gap: var(--space-xs);
     min-inline-size: 0;
+    max-inline-size: 100%;
   }
 
   .filters-bar__fieldset {
+    flex: 1 1 100%;
     border: 0;
     padding: 0;
   }
@@ -182,12 +215,15 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-s);
+    min-inline-size: 0;
   }
 
   .chip {
     position: relative;
     display: inline-flex;
     align-items: center;
+    max-inline-size: 100%;
+    min-inline-size: 0;
     cursor: pointer;
   }
 
@@ -203,11 +239,15 @@
   .chip__label {
     display: inline-flex;
     align-items: center;
+    max-inline-size: 100%;
+    min-inline-size: 0;
     padding: 0.4rem 0.9rem;
     border-radius: 999px;
     border: 1px solid var(--color-border);
     background-color: var(--color-bg);
     color: var(--color-text);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .chip:hover .chip__label {
@@ -231,13 +271,15 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-md);
+    min-inline-size: 0;
   }
 
   .card {
     display: flex;
     flex-direction: column;
-    flex: 1 1 18rem;
+    flex: 1 1 16rem;
     min-inline-size: 0;
+    max-inline-size: 100%;
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -251,6 +293,12 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-s);
+    min-inline-size: 0;
+  }
+
+  .card__meta > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .card__title,
@@ -267,6 +315,12 @@
     gap: var(--space-s);
     margin-block-start: auto;
     padding-top: var(--space-s);
+    min-inline-size: 0;
+  }
+
+  .card__footer > * {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   /* Крок 5: Сторінка деталей, форми та таблиця адміністрування */
@@ -286,12 +340,12 @@
   }
 
   .details-layout__media {
-    flex: 1 1 18rem;
+    flex: 1 1 16rem;
     min-inline-size: 0;
   }
 
   .details-layout__specs {
-    flex: 1 1 20rem;
+    flex: 1 1 18rem;
     min-inline-size: 0;
   }
 
@@ -329,10 +383,4 @@
     align-items: center;
     gap: var(--space-s);
   }
-}
-
-/* 4. Шар допоміжних утиліт */
-@layer utilities {
-  .text-center { text-align: center; }
-  .hidden { display: none !important; }
 }
