@@ -28,6 +28,48 @@
         <section class="catalog">
             <h2 class="catalog__title">Наші спеціалісти та послуги</h2>
 
+            <form class="filters-bar" action="#" method="get">
+                <div class="filters-bar__control">
+                    <label for="filter-search">Пошук за ім'ям або напрямом</label>
+                    <input id="filter-search" name="q" type="search" placeholder="Наприклад, КПТ або Олена">
+                </div>
+
+                <div class="filters-bar__control">
+                    <label for="filter-sort">Сортування</label>
+                    <select id="filter-sort" name="sort">
+                        <option value="default">За замовчуванням</option>
+                        <option value="price-asc">Вартість: від меншої</option>
+                        <option value="price-desc">Вартість: від більшої</option>
+                    </select>
+                </div>
+
+                <fieldset class="filters-bar__fieldset">
+                    <legend>Категорія напряму</legend>
+                    <div class="chips">
+                        <label class="chip">
+                            <input class="chip__input" type="radio" name="category" value="all" checked>
+                            <span class="chip__label">Усі</span>
+                        </label>
+                        <label class="chip">
+                            <input class="chip__input" type="radio" name="category" value="cbt">
+                            <span class="chip__label">КПТ</span>
+                        </label>
+                        <label class="chip">
+                            <input class="chip__input" type="radio" name="category" value="body">
+                            <span class="chip__label">Тілесні практики</span>
+                        </label>
+                        <label class="chip">
+                            <input class="chip__input" type="radio" name="category" value="art">
+                            <span class="chip__label">Арт-терапія</span>
+                        </label>
+                        <label class="chip">
+                            <input class="chip__input" type="radio" name="category" value="family">
+                            <span class="chip__label">Сімейне консультування</span>
+                        </label>
+                    </div>
+                </fieldset>
+            </form>
+
             <div class="catalog__grid">
                 <article class="card">
                     <span class="card__badge" data-category="cbt">Когнітивно-поведінкова терапія</span>
