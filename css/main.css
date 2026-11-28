@@ -463,4 +463,25 @@
     align-items: center;
     gap: var(--space-s);
   }
+
+  /* Lab 7 — Крок 5: Псевдокласи та декоративний псевдоелемент у сітці */
+  .catalog__grid::before {
+    content: "";
+    grid-column: 1 / -1;
+    block-size: 2px;
+    background-color: var(--color-border);
+    border-radius: 999px;
+  }
+
+  .catalog__grid:has(.catalog__empty) .catalog__empty {
+    grid-column: 1 / -1;
+  }
+
+  .card:only-child {
+    border-color: var(--color-primary);
+  }
+
+  .specs-row:last-child {
+    border-bottom: 0;
+  }
 }
