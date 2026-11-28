@@ -361,7 +361,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* Сторінка деталей, форми та таблиця адміністрування */
+  /* Lab 7 — Крок 4: Сторінка деталей та сітки форм */
   .page-jump-nav {
     display: flex;
     flex-wrap: wrap;
@@ -370,41 +370,83 @@
   }
 
   .details-layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
     gap: var(--space-l);
     margin-block: var(--space-md);
+    min-inline-size: 0;
   }
 
-  .details-layout__media {
-    flex: 1 1 16rem;
+  .details-layout__media,
+  .details-layout__specs {
     min-inline-size: 0;
   }
 
   .details-layout__specs {
-    flex: 1 1 18rem;
+    display: grid;
     min-inline-size: 0;
   }
 
   .specs-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(7.5rem, 12rem) minmax(0, 1fr);
+    align-items: baseline;
     gap: var(--space-xs) var(--space-md);
     padding-block: var(--space-xs);
     border-bottom: 1px solid var(--color-border);
+    min-inline-size: 0;
   }
 
   .specs-row dt {
-    flex: 0 0 11rem;
     min-inline-size: 0;
     font-weight: bold;
+    overflow-wrap: anywhere;
   }
 
   .specs-row dd {
-    flex: 1 1 12rem;
     min-inline-size: 0;
     margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .form,
+  .form__fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-md);
+    margin-block: var(--space-md);
+    min-inline-size: 0;
+  }
+
+  .form__fieldset {
+    grid-column: 1 / -1;
+    margin-block: 0;
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .form__legend {
+    padding-inline: var(--space-xs);
+    font-weight: 600;
+  }
+
+  .form__field-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-inline-size: 0;
+  }
+
+  .form__field-group:has(textarea) {
+    grid-column: 1 / -1;
+  }
+
+  .form__checkbox-group,
+  .form__actions {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
   }
 
   .rating-group,
