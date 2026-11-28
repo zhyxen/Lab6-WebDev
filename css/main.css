@@ -53,6 +53,14 @@
   }
 
   body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "header"
+      "main"
+      "footer";
+    min-block-size: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-family-base);
@@ -62,7 +70,12 @@
   }
 
   .site-main {
+    grid-area: main;
+    inline-size: 100%;
+    max-inline-size: 75rem;
+    margin-inline: auto;
     padding-inline: var(--space-md);
+    padding-block: var(--space-md);
     min-inline-size: 0;
   }
 
@@ -96,7 +109,16 @@
     background-color: rgba(229, 62, 62, 0.05);
   }
 
-  /* Крок 2: Шапка, навігація, хлібні крихти та підвал */
+  /* Lab 7 — Крок 2: Каркас сторінок з іменованими областями */
+  .site-header {
+    grid-area: header;
+  }
+
+  .site-footer {
+    grid-area: footer;
+  }
+
+  /* Шапка, навігація, хлібні крихти та підвал */
   .site-header {
     display: flex;
     flex-wrap: wrap;
@@ -170,7 +192,6 @@
     justify-content: space-between;
     gap: var(--space-md);
     padding: var(--space-md);
-    margin-top: var(--space-l);
     background-color: var(--color-surface);
     border-top: 1px solid var(--color-border);
     min-inline-size: 0;
@@ -181,7 +202,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* Крок 3: Панель фільтрів і чипи на радіокнопках */
+  /* Панель фільтрів і чипи на радіокнопках */
   .filters-bar {
     display: flex;
     flex-wrap: wrap;
@@ -229,158 +250,4 @@
 
   .chip__input {
     position: absolute;
-    opacity: 0;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: 0;
-    pointer-events: none;
-  }
-
-  .chip__label {
-    display: inline-flex;
-    align-items: center;
-    max-inline-size: 100%;
-    min-inline-size: 0;
-    padding: 0.4rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .chip:hover .chip__label {
-    border-color: var(--color-primary);
-  }
-
-  .chip:has(.chip__input:checked) .chip__label {
-    background-color: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--color-surface);
-    font-weight: 600;
-  }
-
-  .chip:has(.chip__input:focus-visible) .chip__label {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 2px;
-  }
-
-  /* Крок 4: Картка-стовпчик із притиснутим низом та перелік карток */
-  .catalog__grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-md);
-    min-inline-size: 0;
-  }
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 16rem;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-md);
-    gap: var(--space-s);
-  }
-
-  .card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-s);
-    min-inline-size: 0;
-  }
-
-  .card__meta > * {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .card__title,
-  .card__text {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .card__footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-s);
-    margin-block-start: auto;
-    padding-top: var(--space-s);
-    min-inline-size: 0;
-  }
-
-  .card__footer > * {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  /* Крок 5: Сторінка деталей, форми та таблиця адміністрування */
-  .page-jump-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-s);
-    margin-block: var(--space-md);
-  }
-
-  .details-layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-l);
-    margin-block: var(--space-md);
-  }
-
-  .details-layout__media {
-    flex: 1 1 16rem;
-    min-inline-size: 0;
-  }
-
-  .details-layout__specs {
-    flex: 1 1 18rem;
-    min-inline-size: 0;
-  }
-
-  .specs-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-md);
-    padding-block: var(--space-xs);
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .specs-row dt {
-    flex: 0 0 11rem;
-    min-inline-size: 0;
-    font-weight: bold;
-  }
-
-  .specs-row dd {
-    flex: 1 1 12rem;
-    min-inline-size: 0;
-    margin: 0;
-  }
-
-  .rating-group,
-  .form__actions,
-  .table-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-s);
-  }
-
-  .form__checkbox-group label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-s);
-  }
-}
+    opacity:
