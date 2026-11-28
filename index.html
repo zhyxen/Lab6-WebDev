@@ -1,121 +1,139 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <title>Психологічна студія USVIDOM — Головна</title>
-    <link rel="stylesheet" href="css/main.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог спеціалістів та послуг — Психологічна студія «USVIDOM»</title>
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-    <header class="site-header">
-        <div class="site-header__brand">
-            <h1 class="site-header__title">Психологічна студія «USVIDOM»</h1>
-            <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+  <header class="site-header">
+    <div class="site-header__brand">
+      <h1 class="site-header__title">Психологічна студія «USVIDOM»</h1>
+      <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+    </div>
+
+    <nav class="site-nav" aria-label="Основна навігація">
+      <a href="index.html" class="nav-link" aria-current="page">Каталог</a>
+      <a href="about.html" class="nav-link">Про проєкт</a>
+      <a href="admin.html" class="nav-link">Адміністрування</a>
+      <a href="#search-input" class="nav-link">Пошук</a>
+    </nav>
+
+    <form class="site-header__search" role="search" action="#" method="get">
+      <label for="search-input">Пошук</label>
+      <input id="search-input" name="q" type="search" placeholder="Пошук у студії...">
+      <button type="submit" class="btn">Знайти</button>
+    </form>
+
+    <div class="site-header__favorites" aria-live="polite" data-favorites-counter>
+      У вибраному 0 позицій
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title" class="catalog__title">Наші спеціалісти та послуги</h2>
+
+      <form class="filters-bar" action="#" method="get">
+        <div class="filters-bar__control">
+          <label for="filter-query">Пошук за ім'ям або напрямом</label>
+          <input id="filter-query" name="query" type="search" placeholder="Наприклад, КПТ або Наталія">
         </div>
 
-        <nav class="site-nav" aria-label="Основна навігація">
-            <a href="index.html" aria-current="page">Каталог</a>
-            <a href="about.html">Про проєкт</a>
-            <a href="admin.html">Адміністрування</a>
-        </nav>
+        <div class="filters-bar__control">
+          <label for="filter-sort">Сортування</label>
+          <select id="filter-sort" name="sort">
+            <option value="default">За замовчуванням</option>
+            <option value="price-asc">Вартість: від меншої</option>
+            <option value="price-desc">Вартість: від більшої</option>
+          </select>
+        </div>
 
-        <form class="site-header__search" role="search" action="#">
-            <label for="header-search">Пошук</label>
-            <input id="header-search" type="search" placeholder="Пошук у студії...">
-        </form>
-    </header>
+        <fieldset class="filters-bar__fieldset">
+          <legend>Категорія напряму</legend>
+          <div class="chips">
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="all" checked>
+              <span class="chip__label">Усі</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="cbt">
+              <span class="chip__label">КПТ</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="body">
+              <span class="chip__label">Тілесні практики</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="art">
+              <span class="chip__label">Арт-терапія</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="family">
+              <span class="chip__label">Сімейне консультування</span>
+            </label>
+          </div>
+        </fieldset>
+      </form>
 
-    <main class="site-main">
-        <section class="catalog">
-            <h2 class="catalog__title">Наші спеціалісти та послуги</h2>
+      <noscript>
+        <p class="catalog__empty">
+          Для відображення каталогу спеціалістів та послуг увімкніть JavaScript у налаштуваннях браузера.
+        </p>
+      </noscript>
 
-            <form class="filters-bar" action="#" method="get">
-                <div class="filters-bar__control">
-                    <label for="filter-search">Пошук за ім'ям або напрямом</label>
-                    <input id="filter-search" name="q" type="search" placeholder="Наприклад, КПТ або Олена">
-                </div>
+      <div class="catalog__grid" data-catalog-grid></div>
 
-                <div class="filters-bar__control">
-                    <label for="filter-sort">Сортування</label>
-                    <select id="filter-sort" name="sort">
-                        <option value="default">За замовчуванням</option>
-                        <option value="price-asc">Вартість: від меншої</option>
-                        <option value="price-desc">Вартість: від більшої</option>
-                    </select>
-                </div>
+      <template id="card-template">
+        <article class="card">
+          <div class="card__meta">
+            <span class="card__category"></span>
+            <span class="card__badge"></span>
+            <img class="card__image" alt="">
+            <time class="card__date"></time>
+          </div>
 
-                <fieldset class="filters-bar__fieldset">
-                    <legend>Категорія напряму</legend>
-                    <div class="chips">
-                        <label class="chip">
-                            <input class="chip__input" type="radio" name="category" value="all" checked>
-                            <span class="chip__label">Усі</span>
-                        </label>
-                        <label class="chip">
-                            <input class="chip__input" type="radio" name="category" value="cbt">
-                            <span class="chip__label">КПТ</span>
-                        </label>
-                        <label class="chip">
-                            <input class="chip__input" type="radio" name="category" value="body">
-                            <span class="chip__label">Тілесні практики</span>
-                        </label>
-                        <label class="chip">
-                            <input class="chip__input" type="radio" name="category" value="art">
-                            <span class="chip__label">Арт-терапія</span>
-                        </label>
-                        <label class="chip">
-                            <input class="chip__input" type="radio" name="category" value="family">
-                            <span class="chip__label">Сімейне консультування</span>
-                        </label>
-                    </div>
-                </fieldset>
-            </form>
+          <h3 class="card__title"></h3>
 
-            <div class="catalog__grid">
-                <article class="card">
-                    <div class="card__meta">
-                        <span class="card__badge" data-category="cbt">Когнітивно-поведінкова терапія</span>
-                        <span class="card__tag">Онлайн і в студії</span>
-                    </div>
-                    <h3 class="card__title"><a href="details.html">Олена Коваль</a></h3>
-                    <p class="card__text">Індивідуальне консультування та когнітивно-поведінкова терапія (КПТ) при тривожності та емоційному вигоранні.</p>
-                    <div class="card__footer">
-                        <p class="card__price">1500 грн</p>
-                        <a class="card__link" href="details.html">Детальніше</a>
-                    </div>
-                </article>
+          <div class="card__text">
+            <p class="card__summary"></p>
+            <p class="card__full-description" hidden></p>
+            <p class="card__availability" hidden></p>
+          </div>
 
-                <article class="card" data-in-stock="false">
-                    <div class="card__meta">
-                        <span class="card__badge" data-category="body">Тілесні практики</span>
-                        <span class="card__tag">Офлайн</span>
-                    </div>
-                    <h3 class="card__title">Олександр Мельник</h3>
-                    <p class="card__text">Тілесно-орієнтована терапія.</p>
-                    <div class="card__footer">
-                        <p class="card__price">1700 грн</p>
-                        <p class="card__status">Тимчасово немає офлайн-прийому</p>
-                    </div>
-                </article>
-
-                <article class="card">
-                    <div class="card__meta">
-                        <span class="card__badge" data-category="art">Арт-терапія</span>
-                        <span class="card__tag">Групові та індивідуальні</span>
-                    </div>
-                    <h3 class="card__title"><a href="details.html">Марія Савченко</a></h3>
-                    <p class="card__text">М'які арт-терапевтичні практики для відновлення ресурсу, роботи з емоціями та внутрішніми опорами.</p>
-                    <div class="card__footer">
-                        <p class="card__price">1200 грн</p>
-                        <a class="card__link" href="details.html">Детальніше</a>
-                    </div>
-                </article>
+          <div class="card__footer">
+            <data class="card__price"></data>
+            <div class="card__actions">
+              <button
+                type="button"
+                class="btn btn--secondary"
+                data-action="favorite"
+                aria-pressed="false"
+              >
+                У вибране
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary"
+                data-action="toggle-description"
+                aria-expanded="false"
+              >
+                Показати опис
+              </button>
+              <a class="card__link" href="details.html">Детальніше</a>
             </div>
-        </section>
-    </main>
+          </div>
+        </article>
+      </template>
+    </section>
+  </main>
 
-    <footer class="site-footer">
-        <p>&copy; 2026 Студія USVIDOM, Буча. Усі права захищено.</p>
-        <p>Контакти: м. Буча · Психологічна студія «USVIDOM»</p>
-    </footer>
+  <footer class="site-footer">
+    <p>© 2026 Психологічна студія «USVIDOM», м. Буча</p>
+    <p>Індивідуальні сесії, групові практики та підтримка ментального здоров'я</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

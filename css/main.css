@@ -48,7 +48,7 @@
     --color-text-muted: #A0AEC0;
     --color-primary: #52B788;
     --color-primary-hover: #74C69D;
-    --color-border: #2D3748;
+    --color-border: #2D7A57;
     --color-error: #FC8181;
   }
 
@@ -109,7 +109,6 @@
     background-color: rgba(229, 62, 62, 0.05);
   }
 
-  /* Lab 7 — Крок 2: Каркас сторінок з іменованими областями */
   .site-header {
     grid-area: header;
   }
@@ -118,7 +117,6 @@
     grid-area: footer;
   }
 
-  /* Шапка, навігація, хлібні крихти та підвал */
   .site-header {
     display: flex;
     flex-wrap: wrap;
@@ -172,6 +170,17 @@
     max-inline-size: 100%;
   }
 
+  .site-header__favorites {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+    border: 1px solid var(--color-border);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    white-space: nowrap;
+  }
+
   .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
@@ -202,7 +211,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* Панель фільтрів і чипи на радіокнопках */
   .filters-bar {
     display: flex;
     flex-wrap: wrap;
@@ -287,7 +295,6 @@
     outline-offset: 2px;
   }
 
-  /* Lab 7 — Крок 3: Сітка каталогу та підсітка карток */
   .catalog__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
@@ -319,6 +326,10 @@
     padding: var(--space-md);
   }
 
+  .card[data-in-stock="false"] {
+    opacity: 0.85;
+  }
+
   .card__image {
     inline-size: 100%;
     aspect-ratio: 4 / 3;
@@ -340,10 +351,28 @@
     overflow-wrap: anywhere;
   }
 
+  .card__date {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
   .card__title,
   .card__text {
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  .card__full-description {
+    margin-top: var(--space-xs);
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+
+  .card__availability {
+    margin-top: var(--space-xs);
+    color: var(--color-error);
+    font-size: 0.9rem;
+    font-weight: 500;
   }
 
   .card__footer {
@@ -361,7 +390,39 @@
     overflow-wrap: anywhere;
   }
 
-  /* Lab 7 — Крок 4: Сторінка деталей та сітки форм */
+  .card__price {
+    font-weight: 700;
+  }
+
+  .card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .btn {
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  [data-action="favorite"][aria-pressed="true"] {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-surface);
+    font-weight: 600;
+  }
+
+  [data-action="toggle-description"][aria-expanded="true"] {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
   .page-jump-nav {
     display: flex;
     flex-wrap: wrap;
@@ -408,6 +469,20 @@
     min-inline-size: 0;
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .details-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-md);
+    background-color: var(--color-surface);
+  }
+
+  .details-table th,
+  .details-table td {
+    padding: var(--space-s) var(--space-md);
+    border: 1px solid var(--color-border);
+    text-align: left;
   }
 
   .form,
@@ -464,7 +539,6 @@
     gap: var(--space-s);
   }
 
-  /* Lab 7 — Крок 5: Псевдокласи та декоративний псевдоелемент у сітці */
   .catalog__grid::before {
     content: "";
     grid-column: 1 / -1;
@@ -483,5 +557,12 @@
 
   .specs-row:last-child {
     border-bottom: 0;
+  }
+}
+
+/* 4. Шар утиліт (останній каскадний шар) */
+@layer utilities {
+  [hidden] {
+    display: none;
   }
 }
