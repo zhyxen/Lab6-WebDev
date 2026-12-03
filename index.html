@@ -17,7 +17,7 @@
       <a href="index.html" class="nav-link" aria-current="page">Каталог</a>
       <a href="about.html" class="nav-link">Про проєкт</a>
       <a href="admin.html" class="nav-link">Адміністрування</a>
-      <a href="#search-input" class="nav-link">Пошук</a>
+      <a href="#filter-query" class="nav-link">Пошук</a>
     </nav>
 
     <form class="site-header__search" role="search" action="#" method="get">
@@ -35,18 +35,19 @@
     <section class="catalog" aria-labelledby="catalog-title">
       <h2 id="catalog-title" class="catalog__title">Наші спеціалісти та послуги</h2>
 
-      <form class="filters-bar" action="#" method="get">
+      <form class="filters-bar" action="#" method="get" data-filters-form>
         <div class="filters-bar__control">
-          <label for="filter-query">Пошук за ім'ям або напрямом</label>
-          <input id="filter-query" name="query" type="search" placeholder="Наприклад, КПТ або Наталія">
+          <label for="filter-query">Пошук за ім'ям або описом</label>
+          <input id="filter-query" name="query" type="search" placeholder="Наприклад, звукотерапія або КПТ">
         </div>
 
         <div class="filters-bar__control">
           <label for="filter-sort">Сортування</label>
           <select id="filter-sort" name="sort">
-            <option value="default">За замовчуванням</option>
+            <option value="title-asc" selected>За назвою (А — Я)</option>
             <option value="price-asc">Вартість: від меншої</option>
             <option value="price-desc">Вартість: від більшої</option>
+            <option value="date-desc">За датою додавання (новіші)</option>
           </select>
         </div>
 
@@ -73,9 +74,43 @@
               <input class="chip__input" type="radio" name="category" value="family">
               <span class="chip__label">Сімейне консультування</span>
             </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="group">
+              <span class="chip__label">Групова терапія</span>
+            </label>
           </div>
         </fieldset>
+
+        <div class="filters-bar__actions">
+          <button type="reset" class="btn btn--secondary">Скинути</button>
+        </div>
       </form>
+
+      <section class="stats-section" aria-label="Статистика відібраних позицій">
+        <p class="catalog__status" aria-live="polite" data-results-status>Знайдено 12 позицій із 12</p>
+        <dl class="stats-panel" data-stats-panel>
+          <div class="stats-panel__item">
+            <dt>Відібрано позицій</dt>
+            <dd data-stat="count">12</dd>
+          </div>
+          <div class="stats-panel__item">
+            <dt>Середня вартість</dt>
+            <dd data-stat="average">—</dd>
+          </div>
+          <div class="stats-panel__item">
+            <dt>Діапазон цін</dt>
+            <dd data-stat="range">—</dd>
+          </div>
+          <div class="stats-panel__item">
+            <dt>Відкрито запис</dt>
+            <dd data-stat="inStock">—</dd>
+          </div>
+          <div class="stats-panel__item stats-panel__item--wide">
+            <dt>За напрямами</dt>
+            <dd data-stat="categories">—</dd>
+          </div>
+        </dl>
+      </section>
 
       <noscript>
         <p class="catalog__empty">

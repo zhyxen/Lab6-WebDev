@@ -1,34 +1,21 @@
-export function requireElement(selector, root = document) {
-  const element = root.querySelector(selector);
-  if (element === null) {
-    throw new Error(`Обов'язковий елемент не знайдено: ${selector}`);
+export function clearElement(element) {
+  if (element) {
+    element.replaceChildren();
   }
-  return element;
 }
 
-export function createElement(tagName, options = {}) {
-  const { text, attributes = {}, properties = {}, classNames = [] } = options;
-  const element = document.createElement(tagName);
+export function clearContainer(element) {
+  clearElement(element);
+}
 
-  if (classNames.length > 0) {
-    element.classList.add(...classNames);
+export function setText(element, value) {
+  if (element) {
+    element.textContent = String(value ?? '');
   }
+}
 
-  for (const [name, value] of Object.entries(attributes)) {
-    if (value !== null && value !== undefined && value !== false) {
-      element.setAttribute(name, value === true ? '' : String(value));
-    }
+export function toggleHidden(element, isHidden) {
+  if (element) {
+    element.hidden = Boolean(isHidden);
   }
-
-  for (const [prop, value] of Object.entries(properties)) {
-    if (value !== null && value !== undefined) {
-      element[prop] = value;
-    }
-  }
-
-  if (text !== null && text !== undefined) {
-    element.textContent = String(text);
-  }
-
-  return element;
 }

@@ -1,6 +1,7 @@
 import { buildDetailsUrl, formatDate, formatPrice } from './format.js';
+import { createHighlightedText } from './highlight.js';
 
-export function createCard(item, template) {
+export function createCard(item, template, query = '') {
   const fragment = template.content.cloneNode(true);
   const card = fragment.querySelector('.card');
 
@@ -28,24 +29,17 @@ export function createCard(item, template) {
   dateEl.dateTime = item.addedAt;
   dateEl.textContent = formatDate(item.addedAt);
 
-  titleEl.textContent = item.title;
-  summaryEl.textContent = item.shortDescription;
+  titleEl.replaceChildren(...createHighlightedText(item.title, query));
+  summaryEl.textContent = item.summary;
+  fullDescEl.textContent = item.description;
 
-  const descriptionId = `description-${item.id}`;
+  const descriptionId = `desc-${item.id}`;
   fullDescEl.id = descriptionId;
-  fullDescEl.textContent = item.fullDescription;
-  fullDescEl.hidden = true;
-
   toggleBtn.setAttribute('aria-controls', descriptionId);
-  toggleBtn.setAttribute('aria-expanded', 'false');
-  toggleBtn.textContent = 'Показати опис';
 
-  if (!item.inStock && item.availabilityNote) {
-    availabilityEl.textContent = item.availabilityNote;
+  if (!item.inStock) {
+    availabilityEl.textContent = 'Тимчасово немає вільних вікон';
     availabilityEl.hidden = false;
-  } else {
-    availabilityEl.textContent = '';
-    availabilityEl.hidden = true;
   }
 
   priceEl.value = String(item.price);

@@ -566,3 +566,69 @@
     display: none;
   }
 }
+
+/* Лабораторна робота №9: панель статистики, виділення <mark> та порожній стан */
+.stats-section {
+  margin: 1rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: #ffffff;
+  border: 1px solid #d9e2ec;
+  border-radius: 12px;
+}
+
+.catalog__status {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  color: #1f4e3d;
+}
+
+.stats-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.stats-panel__item {
+  padding: 0.5rem 0.75rem;
+  background-color: #f7faf8;
+  border-radius: 8px;
+}
+
+.stats-panel__item--wide {
+  grid-column: 1 / -1;
+}
+
+.stats-panel dt {
+  font-size: 0.8125rem;
+  color: #52606d;
+  margin-bottom: 0.25rem;
+}
+
+.stats-panel dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #102a43;
+}
+
+mark.search-mark {
+  background-color: #fef08a;
+  color: #102a43;
+  padding: 0.05em 0.2em;
+  border-radius: 4px;
+}
+
+.catalog__empty {
+  grid-column: 1 / -1;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  background-color: #ffffff;
+  border: 1px dashed #bcccdc;
+  border-radius: 12px;
+}
+
+.catalog__empty-text {
+  margin: 0 0 1rem;
+  color: #334e68;
+}
