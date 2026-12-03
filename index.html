@@ -18,6 +18,7 @@
       <a href="about.html" class="nav-link">Про проєкт</a>
       <a href="admin.html" class="nav-link">Адміністрування</a>
       <a href="#filter-query" class="nav-link">Пошук</a>
+      <a href="#feedback-section" class="nav-link">Відгуки</a>
     </nav>
 
     <form class="site-header__search" role="search" action="#" method="get">
@@ -162,6 +163,89 @@
         </article>
       </template>
     </section>
+
+    <section id="feedback-section" class="feedback-section" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading" class="feedback-section__title">Залишити відгук про студію «USVIDOM»</h2>
+
+      <div
+        class="error-summary"
+        data-feedback-summary
+        tabindex="-1"
+        role="region"
+        aria-label="Зведення помилок форми відгуку"
+        hidden
+      ></div>
+
+      <form class="feedback-form" data-feedback-form>
+        <div class="form__field">
+          <label for="feedback-author">Ваше ім'я</label>
+          <input
+            id="feedback-author"
+            name="author"
+            type="text"
+            required
+            minlength="2"
+            maxlength="80"
+            aria-describedby="feedback-author-hint feedback-author-error"
+          >
+          <p id="feedback-author-hint" class="form__hint">Вкажіть ім'я або псевдонім (від 2 символів).</p>
+          <p id="feedback-author-error" class="form__error"></p>
+        </div>
+
+        <fieldset class="form__field" aria-describedby="rating-hint rating-error">
+          <legend>Оцінка відвідування (від 1 до 5)</legend>
+          <p id="rating-hint" class="form__hint">Оберіть оцінку від 1 до 5.</p>
+          <div class="rating-group">
+            <label for="rating-1"><input id="rating-1" type="radio" name="rating" value="1"> 1</label>
+            <label for="rating-2"><input id="rating-2" type="radio" name="rating" value="2"> 2</label>
+            <label for="rating-3"><input id="rating-3" type="radio" name="rating" value="3"> 3</label>
+            <label for="rating-4"><input id="rating-4" type="radio" name="rating" value="4"> 4</label>
+            <label for="rating-5"><input id="rating-5" type="radio" name="rating" value="5"> 5</label>
+          </div>
+          <p id="rating-error" class="form__error"></p>
+        </fieldset>
+
+        <div class="form__field">
+          <label for="feedback-comment">Ваш відгук</label>
+          <textarea
+            id="feedback-comment"
+            name="comment"
+            required
+            minlength="10"
+            maxlength="600"
+            rows="4"
+            aria-describedby="feedback-comment-hint feedback-comment-error"
+          ></textarea>
+          <p id="feedback-comment-hint" class="form__hint">Поділіться враженнями (щонайменше 10 символів).</p>
+          <p id="feedback-comment-error" class="form__error"></p>
+        </div>
+
+        <div class="form__field form__field--checkbox">
+          <input
+            id="feedback-agree"
+            name="agree"
+            type="checkbox"
+            required
+            aria-describedby="feedback-agree-error"
+          >
+          <label for="feedback-agree">Погоджуюся на публікацію відгуку</label>
+          <p id="feedback-agree-error" class="form__error"></p>
+        </div>
+
+        <div class="form__actions">
+          <button type="submit" class="btn">Надіслати відгук</button>
+          <button type="reset" class="btn btn--secondary">Очистити</button>
+        </div>
+      </form>
+
+      <div
+        class="feedback-status"
+        data-feedback-status
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -170,5 +254,6 @@
   </footer>
 
   <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/feedback.js"></script>
 </body>
 </html>

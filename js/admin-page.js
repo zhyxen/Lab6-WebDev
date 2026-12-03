@@ -6,7 +6,6 @@ import {
   validateForm,
 } from './form-validation.js';
 import { formDataToItem } from './form-data.js';
-import { createCard } from './card.js';
 
 const form = document.querySelector('[data-admin-create-form]');
 const summaryEl = document.querySelector('[data-error-summary]');
@@ -39,6 +38,65 @@ function syncDependentFields(formEl, changedFieldName) {
       checkAndDisplayField(formEl, locationField, ADMIN_RULES, buildContext(formEl));
     }
   }
+}
+
+function renderPreviewCard(item) {
+  if (!previewCardContainer) {
+    return null;
+  }
+
+  let article = null;
+
+  if (cardTemplate instanceof HTMLTemplateElement) {
+    const fragment = cardTemplate.content.cloneNode(true);
+    article = fragment.querySelector('article') || fragment.firstElementChild;
+
+    if (article) {
+      const badgeEl = article.querySelector('[data-card-badge]');
+      const titleEl = article.querySelector('[data-card-title]');
+      const metaEl = article.querySelector('[data-card-meta]');
+      const summaryEl = article.querySelector('[data-card-summary]');
+      const priceEl = article.querySelector('[data-card-price]');
+
+      if (badgeEl) {
+        badgeEl.textContent = item.formatBadge || '';
+      }
+      if (titleEl) {
+        titleEl.textContent = item.title || '';
+      }
+      if (metaEl) {
+        metaEl.textContent = `${item.categoryLabel || item.category} • ${item.location || ''}`;
+      }
+      if (summaryEl) {
+        summaryEl.textContent = item.summary || '';
+      }
+      if (priceEl) {
+        priceEl.textContent = `${item.price} грн`;
+      }
+
+      previewCardContainer.replaceChildren(fragment);
+      return previewCardContainer.firstElementChild;
+    }
+  }
+
+  article = document.createElement('article');
+  article.className = 'catalog-card';
+
+  const title = document.createElement('h3');
+  title.textContent = item.title || '';
+
+  const meta = document.createElement('p');
+  meta.textContent = `${item.categoryLabel || item.category} • ${item.formatBadge || ''} • ${item.location || ''}`;
+
+  const summary = document.createElement('p');
+  summary.textContent = item.summary || '';
+
+  const price = document.createElement('p');
+  price.textContent = `${item.price} грн`;
+
+  article.append(title, meta, summary, price);
+  previewCardContainer.replaceChildren(article);
+  return article;
 }
 
 if (form) {
@@ -113,13 +171,15 @@ if (form) {
     const formData = new FormData(form);
     const createdItem = formDataToItem(formData);
 
-    if (previewCardContainer && cardTemplate) {
-      const card = createCard(createdItem, cardTemplate, '');
-      previewCardContainer.replaceChildren(card);
-    }
+    const renderedCard = renderPreviewCard(createdItem);
 
     if (previewJsonEl) {
       previewJsonEl.textContent = JSON.stringify(createdItem, null, 2);
+    }
+
+    const scrollTarget = renderedCard || previewJsonEl;
+    if (scrollTarget) {
+      scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   });
 }

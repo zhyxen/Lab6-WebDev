@@ -1,62 +1,144 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-    <meta charset="UTF-8">
-    <title>Редагування спеціаліста — USVIDOM</title>
-    <link rel="stylesheet" href="css/main.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Редагування позиції — Психологічна студія «USVIDOM»</title>
+  <link rel="stylesheet" href="css/main.css" />
 </head>
 <body>
-    <header class="site-header">
-        <div class="site-header__brand">
-            <p class="site-header__title">Психологічна студія «USVIDOM»</p>
-            <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+  <header class="site-header">
+    <div class="site-header__brand">
+      <a href="index.html" class="site-header__title">Психологічна студія «USVIDOM»</a>
+      <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+    </div>
+    <nav class="site-nav" aria-label="Головна навігація">
+      <a href="index.html">Каталог</a>
+      <a href="admin.html">Адміністрування</a>
+      <a href="admin-edit.html?id=PSY-101" aria-current="page">Редагування</a>
+    </nav>
+  </header>
+
+  <main class="main-content">
+    <nav aria-label="Хлібні крихти">
+      <a href="index.html">Головна</a> /
+      <a href="admin.html">Адміністрування</a> /
+      <span>Редагування</span>
+    </nav>
+
+    <h1>Форма редагування спеціаліста або послуги</h1>
+
+    <section data-not-found hidden aria-live="polite">
+      <h2>Позицію не знайдено</h2>
+      <p>Запис із вказаним ідентифікатором відсутній у каталозі студії «USVIDOM».</p>
+      <p>
+        <a href="admin.html">Повернутися до панелі адміністратора</a> або
+        <a href="admin-edit.html?id=PSY-101">відкрити приклад позиції PSY-101</a>.
+      </p>
+    </section>
+
+    <div
+      class="error-summary"
+      data-error-summary
+      tabindex="-1"
+      role="region"
+      aria-label="Зведення помилок форми"
+      hidden
+    ></div>
+
+    <form class="admin-form" data-admin-edit-form>
+      <fieldset class="admin-form__group">
+        <legend>Редагування даних позиції</legend>
+
+        <div class="form__field">
+          <label for="edit-title">ПІБ / Назва спеціаліста або послуги</label>
+          <input
+            id="edit-title"
+            name="title"
+            type="text"
+            required
+            minlength="3"
+            maxlength="120"
+            aria-describedby="edit-title-hint edit-title-error"
+          />
+          <p id="edit-title-hint" class="form__hint">Від 3 до 120 символів.</p>
+          <p id="edit-title-error" class="form__error"></p>
         </div>
 
-        <nav class="site-nav" aria-label="Основна навігація">
-            <a href="index.html">Каталог</a>
-            <a href="about.html">Про проєкт</a>
-            <a href="admin.html">Адміністрування</a>
-        </nav>
+        <div class="form__field">
+          <label for="edit-category">Категорія напряму</label>
+          <select
+            id="edit-category"
+            name="category"
+            required
+            aria-describedby="edit-category-hint edit-category-error"
+          >
+            <option value="">-- Оберіть напрям терапії --</option>
+            <option value="cbt">КПТ</option>
+            <option value="body">Тілесні практики</option>
+            <option value="art">Арт-терапія</option>
+            <option value="family">Сімейне консультування</option>
+            <option value="group">Групова терапія</option>
+          </select>
+          <p id="edit-category-hint" class="form__hint">Оберіть напрям студії.</p>
+          <p id="edit-category-error" class="form__error"></p>
+        </div>
 
-        <form class="site-header__search" role="search" action="#">
-            <label for="edit-search">Пошук</label>
-            <input id="edit-search" type="search" placeholder="Пошук у студії...">
-        </form>
-    </header>
+        <div class="form__field">
+          <label for="edit-price">Вартість сесії (грн)</label>
+          <input
+            id="edit-price"
+            name="price"
+            type="number"
+            required
+            min="100"
+            max="20000"
+            step="50"
+            aria-describedby="edit-price-hint edit-price-error"
+          />
+          <p id="edit-price-hint" class="form__hint">Від 100 до 20 000 грн з кроком 50.</p>
+          <p id="edit-price-error" class="form__error"></p>
+        </div>
 
-    <main class="site-main">
-        <nav class="breadcrumbs" aria-label="Хлібні крихти">
-            <a href="index.html">Головна</a>
-            <span class="breadcrumbs__sep" aria-hidden="true">/</span>
-            <a href="admin.html">Адміністрування</a>
-            <span class="breadcrumbs__sep" aria-hidden="true">/</span>
-            <span>Редагування</span>
-        </nav>
+        <div class="form__field">
+          <label for="edit-code">Унікальний код позиції</label>
+          <input
+            id="edit-code"
+            name="code"
+            type="text"
+            required
+            pattern="^[A-Z]{2,4}-\d{2,4}$"
+            aria-describedby="edit-code-hint edit-code-error"
+          />
+          <p id="edit-code-hint" class="form__hint">Формат: PSY-101.</p>
+          <p id="edit-code-error" class="form__error"></p>
+        </div>
 
-        <h2>Форма редагування спеціаліста</h2>
-        <form class="form">
-            <input type="hidden" name="itemId" value="1">
+        <div class="form__field form__field--checkbox">
+          <input
+            id="edit-stock"
+            name="inStock"
+            type="checkbox"
+            aria-describedby="edit-stock-hint edit-stock-error"
+          />
+          <label for="edit-stock">Є вільні вікна для запису</label>
+          <p id="edit-stock-hint" class="form__hint">Позначте, якщо запис відкритий.</p>
+          <p id="edit-stock-error" class="form__error"></p>
+        </div>
+      </fieldset>
 
-            <div class="form__field-group">
-                <label class="form__label" for="edit-title">ПІБ / Назва спеціаліста:</label>
-                <input class="form__input" type="text" id="edit-title" name="title" value="Олена Коваль" required>
-            </div>
+      <div class="form__actions">
+        <button type="submit">Зберегти зміни</button>
+        <button type="reset">Скасувати зміни</button>
+      </div>
+    </form>
 
-            <div class="form__field-group">
-                <label class="form__label" for="edit-price">Вартість сесії (грн):</label>
-                <input class="form__input" type="number" id="edit-price" name="price" value="1500" min="800" max="3000" step="100" required>
-            </div>
+    <section aria-labelledby="edit-preview-heading" data-edit-preview hidden>
+      <h2 id="edit-preview-heading">Оновлені дані позиції</h2>
+      <pre data-preview-json></pre>
+    </section>
+  </main>
 
-            <div class="form__actions">
-                <button class="button button--primary" type="submit">Зберегти зміни</button>
-                <a class="button button--secondary" href="admin.html">Скасувати зміни</a>
-            </div>
-        </form>
-    </main>
-
-    <footer class="site-footer">
-        <p>&copy; 2026 Студія USVIDOM</p>
-        <p>м. Буча · Психологічна студія «USVIDOM»</p>
-    </footer>
+  <script type="module" src="js/admin-edit-page.js"></script>
 </body>
 </html>
