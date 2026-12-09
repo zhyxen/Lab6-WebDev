@@ -1,102 +1,107 @@
-const ukCollator = new Intl.Collator('uk-UA');
-
 export function normalize(text) {
-  return String(text ?? '').trim().toLocaleLowerCase('uk-UA');
+    return text.trim().toLowerCase().replace(/\s+/g, ' ');
 }
-
-export function matchesQuery(item, normalizedNeedle) {
-  if (normalizedNeedle === '') {
-    return true;
-  }
-
-  const inTitle = normalize(item.title).includes(normalizedNeedle);
-  const inSummary = normalize(item.summary).includes(normalizedNeedle);
-  const inDescription = normalize(item.description).includes(normalizedNeedle);
-
-  return inTitle || inSummary || inDescription;
+export function matchesQuery(item, query) {
+    const normalizedQuery = normalize(query);
+    if (!normalizedQuery) {
+        return true;
+    }
+    const haystack = normalize(`${item.title} ${item.summary} ${item.description} ${item.code}`);
+    return haystack.includes(normalizedQuery);
 }
-
 export function filterByQuery(items, query) {
-  const needle = normalize(query);
-  if (needle === '') {
-    return [...items];
-  }
-  return items.filter((item) => matchesQuery(item, needle));
+    return items.filter((item) => matchesQuery(item, query));
 }
-
 export function filterByCategory(items, category) {
-  if (!category || category === 'all') {
-    return [...items];
-  }
-  return items.filter((item) => item.category === category);
+    if (category === 'all') {
+        return [...items];
+    }
+    return items.filter((item) => item.category === category);
 }
-
 export function compareByTitle(a, b) {
-  return ukCollator.compare(a.title, b.title);
+    return a.title.localeCompare(b.title, 'uk');
 }
-
 export function compareByPriceAsc(a, b) {
-  return a.price - b.price;
+    return a.price - b.price || compareByTitle(a, b);
 }
-
-export function compareByPriceDesc(a, b) {
-  return b.price - a.price;
-}
-
 export function compareByDateDesc(a, b) {
-  return b.addedAt.localeCompare(a.addedAt);
+    return b.addedAt.localeCompare(a.addedAt) || compareByTitle(a, b);
 }
-
 const COMPARATORS = {
-  'title-asc': compareByTitle,
-  'price-asc': compareByPriceAsc,
-  'price-desc': compareByPriceDesc,
-  'date-desc': compareByDateDesc,
+    'title-asc': compareByTitle,
+    'price-asc': compareByPriceAsc,
+    'price-desc': (a, b) => compareByPriceAsc(b, a),
+    'date-desc': compareByDateDesc,
 };
-
 export function getComparator(sortKey) {
-  return COMPARATORS[sortKey] ?? compareByTitle;
+    return COMPARATORS[sortKey];
 }
-
 export function applyFilters(items, state) {
-  const byQuery = filterByQuery(items, state.query);
-  const byCategory = filterByCategory(byQuery, state.category);
-  return byCategory.toSorted(getComparator(state.sort));
+    const byCategory = filterByCategory(items, state.category);
+    const byQuery = filterByQuery(byCategory, state.query);
+    return byQuery.toSorted(getComparator(state.sort));
 }
-
 export function calculateStats(items) {
-  const initial = {
-    count: 0,
-    total: 0,
-    min: Infinity,
-    max: -Infinity,
-    inStock: 0,
-  };
-
-  const acc = items.reduce(
-    (result, item) => ({
-      count: result.count + 1,
-      total: result.total + item.price,
-      min: Math.min(result.min, item.price),
-      max: Math.max(result.max, item.price),
-      inStock: result.inStock + (item.inStock ? 1 : 0),
-    }),
-    initial
-  );
-
-  return {
-    count: acc.count,
-    average: acc.count === 0 ? null : acc.total / acc.count,
-    min: acc.count === 0 ? null : acc.min,
-    max: acc.count === 0 ? null : acc.max,
-    inStock: acc.inStock,
-  };
+    if (items.length === 0) {
+        return {
+            count: 0,
+            average: null,
+            min: null,
+            max: null,
+            inStock: 0,
+        };
+    }
+    let totalPrice = 0;
+    let min = Infinity;
+    let max = -Infinity;
+    let inStock = 0;
+    for (const item of items) {
+        totalPrice += item.price;
+        if (item.price < min) {
+            min = item.price;
+        }
+        if (item.price > max) {
+            max = item.price;
+        }
+        if (item.inStock) {
+            inStock += 1;
+        }
+    }
+    return {
+        count: items.length,
+        average: Math.round(totalPrice / items.length),
+        min,
+        max,
+        inStock,
+    };
 }
-
+function createEmptyCounts() {
+    return {
+        cbt: 0,
+        body: 0,
+        art: 0,
+        family: 0,
+        group: 0,
+    };
+}
 export function countByCategory(items) {
-  return items.reduce((acc, item) => {
-    const key = item.category;
-    acc[key] = (acc[key] ?? 0) + 1;
-    return acc;
-  }, {});
+    const counts = createEmptyCounts();
+    for (const item of items) {
+        counts[item.category] += 1;
+    }
+    return counts;
 }
+export function findById(items, id) {
+    return items.find((item) => item.id === id);
+}
+export function lookupItem(items, id) {
+    if (id === null || id.trim() === '') {
+        return { status: 'not-found', id };
+    }
+    const found = findById(items, id.trim());
+    if (!found) {
+        return { status: 'not-found', id };
+    }
+    return { status: 'found', item: found };
+}
+//# sourceMappingURL=collection.js.map

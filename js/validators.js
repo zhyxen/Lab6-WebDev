@@ -1,120 +1,62 @@
-import { normalize } from './collection.js';
-
-export function validateTitleUnique(value, context = {}) {
-  const needle = normalize(value);
-  if (needle === '') {
-    return '';
-  }
-
-  const items = Array.isArray(context.items) ? context.items : [];
-  const currentId = context.currentId ?? null;
-
-  const isDuplicate = items.some(
-    (item) => item.id !== currentId && normalize(item.title) === needle
-  );
-
-  return isDuplicate
-    ? 'Позиція з такою назвою вже існує в каталозі студії «USVIDOM»'
-    : '';
+export function validateRequiredTrimmed(message) {
+    return (value) => (value.trim() === '' ? message : '');
 }
-
-export function validateNotInFuture(value, context = {}) {
-  if (!value || String(value).trim() === '') {
-    return '';
-  }
-
-  const today = context.today;
-  if (!today) {
-    return '';
-  }
-
-  return String(value) > String(today)
-    ? 'Дата додавання не може бути в майбутньому'
-    : '';
+export function validateMinTrimmedLength(min) {
+    return (value) => value.trim().length < min
+        ? `Введіть щонайменше ${min} символи без зайвих пробілів.`
+        : '';
 }
-
-export function validateTrimmedMinLength(minLen, messageText) {
-  return function checkTrimmedLength(value) {
-    const collapsed = String(value ?? '').trim().replace(/\s+/g, ' ');
-    return collapsed.length < minLen ? messageText : '';
-  };
-}
-
-export function validateFormatLocationDependency(value, context = {}) {
-  const formatValue = normalize(context.formatBadge ?? '');
-  const locationValue = String(value ?? '').trim().replace(/\s+/g, ' ');
-  const requiresStudio =
-    formatValue.includes('студ') || formatValue.includes('очн');
-
-  if (requiresStudio && locationValue === '') {
-    return 'Вкажіть локацію (наприклад, «Студія, м. Буча») для очного або студійного формату';
-  }
-
-  return '';
-}
-
-export function validateOptionalPhone(value) {
-  const trimmed = String(value ?? '').trim();
-  if (trimmed === '') {
-    return '';
-  }
-
-  const phoneRegex = /^\+?380\d{9}$/;
-  return phoneRegex.test(trimmed)
-    ? ''
-    : 'Введіть номер телефону у форматі +380XXXXXXXXX (або залиште поле порожнім)';
-}
-
-export function validateRatingSelected(value) {
-  return String(value ?? '').trim() !== ''
-    ? ''
-    : 'Оберіть оцінку від 1 до 5';
-}
-
-export function validateConsentChecked(checked) {
-  return Boolean(checked)
-    ? ''
-    : 'Підтвердіть згоду на обробку звернення та правила публікації відгуків';
-}
-
-export const ADMIN_RULES = {
-  title: [
-    validateTrimmedMinLength(
-      3,
-      'Назва після видалення зайвих пробілів має містити щонайменше 3 символи'
-    ),
-    validateTitleUnique,
-  ],
-  addedAt: [validateNotInFuture],
-  summary: [
-    validateTrimmedMinLength(
-      10,
-      'Короткий опис має містити щонайменше 10 змістовних символів'
-    ),
-  ],
-  description: [
-    validateTrimmedMinLength(
-      15,
-      'Повний опис має містити щонайменше 15 змістовних символів'
-    ),
-  ],
-  location: [validateFormatLocationDependency],
+export const validateCodeFormat = (value) => {
+    const trimmed = value.trim();
+    if (!trimmed) {
+        return '';
+    }
+    return /^[A-Z]{2,4}-\d{2,4}$/.test(trimmed)
+        ? ''
+        : 'Код має відповідати формату PSY-101 (2–4 великі літери, дефіс, 2–4 цифри).';
 };
-
-export const FEEDBACK_RULES = {
-  authorName: [
-    validateTrimmedMinLength(
-      2,
-      'Ім’я має містити щонайменше 2 символи без зайвих пробілів'
-    ),
-  ],
-  phone: [validateOptionalPhone],
-  rating: [validateRatingSelected],
-  comment: [
-    validateTrimmedMinLength(
-      10,
-      'Коментар має містити щонайменше 10 змістовних символів без пробілів на краях'
-    ),
-  ],
-  consent: [(_value, context) => validateConsentChecked(context.consentChecked)],
+export const validateTitleUnique = (value, context) => {
+    const normalized = value.trim().toLowerCase();
+    if (!normalized) {
+        return '';
+    }
+    const duplicate = context.items.some((item) => item.id !== context.currentId &&
+        item.title.trim().toLowerCase() === normalized);
+    return duplicate ? 'Позиція з такою назвою вже існує в каталозі.' : '';
 };
+export const validateCodeUnique = (value, context) => {
+    const normalized = value.trim().toUpperCase();
+    if (!normalized) {
+        return '';
+    }
+    const duplicate = context.items.some((item) => item.id !== context.currentId &&
+        item.code.trim().toUpperCase() === normalized);
+    return duplicate ? 'Такий код позиції вже використовується.' : '';
+};
+export const validatePriceStep = (value) => {
+    if (value.trim() === '') {
+        return '';
+    }
+    const num = Number(value);
+    if (!Number.isFinite(num) || num < 100 || num > 20000 || num % 50 !== 0) {
+        return 'Вартість має бути від 100 до 20 000 грн із кроком 50.';
+    }
+    return '';
+};
+export const validateNotInFuture = (value, context) => {
+    if (!value) {
+        return '';
+    }
+    return value > context.today
+        ? 'Дата додавання не може бути пізнішою за поточну.'
+        : '';
+};
+export const RULES = {
+    title: [validateMinTrimmedLength(3), validateTitleUnique],
+    code: [validateCodeFormat, validateCodeUnique],
+    price: [validatePriceStep],
+    addedAt: [validateNotInFuture],
+    summary: [validateMinTrimmedLength(10)],
+    description: [validateMinTrimmedLength(15)],
+};
+//# sourceMappingURL=validators.js.map

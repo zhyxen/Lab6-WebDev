@@ -1,48 +1,48 @@
-const priceFormatter = new Intl.NumberFormat('uk-UA', {
-  maximumFractionDigits: 0,
-});
-
-const dateFormatter = new Intl.DateTimeFormat('uk-UA', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
-
-const ukPluralRules = new Intl.PluralRules('uk');
-
-export function formatPrice(value) {
-  const numeric = Number(value);
-  if (!Number.isFinite(numeric)) {
-    return '0 грн';
-  }
-  return `${priceFormatter.format(numeric)} грн`;
+const pluralRules = new Intl.PluralRules('uk');
+export function formatPrice(amount) {
+    return `${amount.toLocaleString('uk-UA')} грн`;
 }
-
 export function formatDate(isoDate) {
-  if (!isoDate) {
-    return '';
-  }
-  const parsed = new Date(`${isoDate}T00:00:00`);
-  if (Number.isNaN(parsed.getTime())) {
-    return String(isoDate);
-  }
-  return dateFormatter.format(parsed);
+    const parts = isoDate.split('-');
+    if (parts.length !== 3) {
+        return isoDate;
+    }
+    const [year, month, day] = parts;
+    return `${day}.${month}.${year}`;
 }
-
 export function pluralize(count, forms) {
-  const [one, few, many] = forms;
-  const rule = ukPluralRules.select(Math.abs(Number(count)));
-
-  let word = many;
-  if (rule === 'one') {
-    word = one;
-  } else if (rule === 'few') {
-    word = few;
-  }
-
-  return `${count} ${word}`;
+    const rule = pluralRules.select(count);
+    switch (rule) {
+        case 'one':
+        case 'few':
+        case 'many':
+            return forms[rule];
+        case 'zero':
+        case 'two':
+        case 'other':
+        default:
+            return forms.other;
+    }
 }
-
 export function buildDetailsUrl(id) {
-  return `details.html?id=${encodeURIComponent(String(id ?? ''))}`;
+    return `details.html?id=${encodeURIComponent(id)}`;
 }
+export function categoryLabel(category) {
+    switch (category) {
+        case 'cbt':
+            return 'КПТ';
+        case 'body':
+            return 'Тілесні практики';
+        case 'art':
+            return 'Арт-терапія';
+        case 'family':
+            return 'Сімейне консультування';
+        case 'group':
+            return 'Групова терапія';
+        default: {
+            const _exhaustive = category;
+            return _exhaustive;
+        }
+    }
+}
+//# sourceMappingURL=format.js.map
