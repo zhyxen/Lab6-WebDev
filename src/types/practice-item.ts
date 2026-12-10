@@ -35,3 +35,8 @@ export interface PracticeItem {
   readonly options: readonly PracticeOption[];
   readonly formats: readonly PracticeFormatRow[];
 }
+
+export type NewPracticeItem = Omit<
+  PracticeItem,
+  'id' | 'categoryLabel' | 'fullDescription' | 'formats'
+>;
