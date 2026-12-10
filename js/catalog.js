@@ -8,8 +8,8 @@ const CATEGORY_NAMES = {
     family: 'Сімейне консультування',
     group: 'Групова терапія',
 };
-function createEmptyState(options = {}) {
-    const { totalCount = 0, query = '', category = 'all', onReset = null } = options;
+export function createEmptyState(options = {}) {
+    const { totalCount = 0, query = '', category = 'all', onReset = null, } = options;
     const wrapper = document.createElement('div');
     wrapper.className = 'catalog__empty';
     const message = document.createElement('p');
@@ -20,7 +20,7 @@ function createEmptyState(options = {}) {
         return wrapper;
     }
     const trimmedQuery = query.trim();
-    const categoryLabel = CATEGORY_NAMES[category] ?? category;
+    const categoryLabel = CATEGORY_NAMES[category];
     if (trimmedQuery !== '' && category !== 'all') {
         message.textContent = `За запитом «${trimmedQuery}» у категорії «${categoryLabel}» нічого не знайдено.`;
     }
@@ -46,7 +46,7 @@ function createEmptyState(options = {}) {
 }
 export function renderCatalog(items, container, template, options = {}) {
     clearElement(container);
-    if (!Array.isArray(items) || items.length === 0) {
+    if (items.length === 0) {
         container.append(createEmptyState(options));
         return;
     }

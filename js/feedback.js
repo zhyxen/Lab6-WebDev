@@ -1,23 +1,25 @@
-"use strict";
-(function initFeedbackValidation() {
-    const form = document.querySelector('[data-feedback-form]') ||
+import { getFields } from './form-fields.js';
+import { readText } from './form-values.js';
+function findFeedbackForm() {
+    const candidate = document.querySelector('[data-feedback-form]') ||
         document.querySelector('#feedback-form') ||
         document.querySelector('form[name="feedback"]');
-    if (!form) {
-        return;
-    }
-    form.noValidate = true;
-    const summaryEl = document.querySelector('[data-feedback-summary]') ||
+    return candidate instanceof HTMLFormElement ? candidate : null;
+}
+const form = findFeedbackForm();
+if (form) {
+    const activeForm = form;
+    activeForm.noValidate = true;
+    const summaryCandidate = document.querySelector('[data-feedback-summary]') ||
         document.querySelector('[data-error-summary]') ||
-        form.parentElement?.querySelector('[role="region"]');
-    const statusEl = document.querySelector('[data-feedback-status]') ||
-        form.parentElement?.querySelector('[aria-live]') ||
-        form.parentElement?.querySelector('[role="status"]');
-    const ratingRadios = Array.from(form.querySelectorAll('input[type="radio"]'));
+        activeForm.parentElement?.querySelector('[role="region"]');
+    const summaryEl = summaryCandidate instanceof HTMLElement ? summaryCandidate : null;
+    const statusCandidate = document.querySelector('[data-feedback-status]') ||
+        activeForm.parentElement?.querySelector('[aria-live]') ||
+        activeForm.parentElement?.querySelector('[role="status"]');
+    const statusEl = statusCandidate instanceof HTMLElement ? statusCandidate : null;
+    const ratingRadios = getFields(activeForm).filter((el) => el instanceof HTMLInputElement && el.type === 'radio');
     function findErrorElement(field) {
-        if (!field) {
-            return null;
-        }
         if (field.id) {
             const byId = document.getElementById(`${field.id}-error`);
             if (byId) {
@@ -35,13 +37,11 @@
                 }
             }
         }
-        const container = field.closest('.form__field, .field, fieldset, div') || form;
-        return container.querySelector('.form__error, .field-error, [data-error]');
+        const container = field.closest('.form__field, .field, fieldset, div') || activeForm;
+        const found = container.querySelector('.form__error, .field-error, [data-error]');
+        return found instanceof HTMLElement ? found : null;
     }
     function setFieldError(field, message) {
-        if (!field) {
-            return;
-        }
         const errorEl = findErrorElement(field);
         if (message) {
             field.setAttribute('aria-invalid', 'true');
@@ -61,6 +61,9 @@
             return true;
         }
         const firstRadio = ratingRadios[0];
+        if (!firstRadio) {
+            return true;
+        }
         const groupName = firstRadio.name;
         const sameGroup = groupName
             ? ratingRadios.filter((r) => r.name === groupName)
@@ -70,28 +73,28 @@
             document.getElementById('rating-error') ||
             document.getElementById('feedback-rating-error');
         if (!hasChecked) {
-            sameGroup.forEach((r) => r.setAttribute('aria-invalid', 'true'));
+            for (const r of sameGroup) {
+                r.setAttribute('aria-invalid', 'true');
+            }
             if (errorEl) {
                 errorEl.textContent = 'Оберіть оцінку від 1 до 5';
             }
             return false;
         }
-        sameGroup.forEach((r) => r.removeAttribute('aria-invalid'));
+        for (const r of sameGroup) {
+            r.removeAttribute('aria-invalid');
+        }
         if (errorEl) {
             errorEl.textContent = '';
         }
         return true;
     }
     function validateField(field) {
-        if (!(field instanceof HTMLInputElement ||
-            field instanceof HTMLSelectElement ||
-            field instanceof HTMLTextAreaElement)) {
-            return true;
-        }
-        if (field.type === 'radio') {
+        if (field instanceof HTMLInputElement && field.type === 'radio') {
             return validateRating();
         }
-        if (field.type === 'hidden' || field.disabled) {
+        if ((field instanceof HTMLInputElement && field.type === 'hidden') ||
+            field.disabled) {
             return true;
         }
         if (!field.checkValidity()) {
@@ -104,15 +107,15 @@
     }
     function getFieldLabel(field) {
         if (field.id) {
-            const label = form.querySelector(`label[for="${field.id}"]`);
-            if (label && label.textContent.trim()) {
+            const label = activeForm.querySelector(`label[for="${field.id}"]`);
+            if (label && label.textContent && label.textContent.trim()) {
                 return label.textContent.trim();
             }
         }
         const fieldset = field.closest('fieldset');
         if (fieldset) {
             const legend = fieldset.querySelector('legend');
-            if (legend && legend.textContent.trim()) {
+            if (legend && legend.textContent && legend.textContent.trim()) {
                 return legend.textContent.trim();
             }
         }
@@ -147,13 +150,11 @@
             list.appendChild(li);
         }
         summaryEl.append(heading, list);
-        if (typeof summaryEl.focus === 'function') {
-            summaryEl.focus();
-        }
+        summaryEl.focus();
     }
-    const controls = Array.from(form.querySelectorAll('input, select, textarea'));
+    const controls = getFields(activeForm);
     for (const control of controls) {
-        if (control.type === 'radio') {
+        if (control instanceof HTMLInputElement && control.type === 'radio') {
             control.addEventListener('change', () => {
                 validateRating();
             });
@@ -171,7 +172,7 @@
             validateField(control);
         });
     }
-    form.addEventListener('reset', () => {
+    activeForm.addEventListener('reset', () => {
         for (const control of controls) {
             control.removeAttribute('aria-invalid');
             const errorEl = findErrorElement(control);
@@ -181,19 +182,18 @@
         }
         clearSummary();
     });
-    form.addEventListener('submit', (event) => {
+    activeForm.addEventListener('submit', (event) => {
         event.preventDefault();
         const errors = [];
         const seenRadioGroups = new Set();
         for (const control of controls) {
-            if (control.type === 'radio') {
+            if (control instanceof HTMLInputElement && control.type === 'radio') {
                 const groupKey = control.name || '__radio__';
                 if (seenRadioGroups.has(groupKey)) {
                     continue;
                 }
                 seenRadioGroups.add(groupKey);
-                const ok = validateRating();
-                if (!ok) {
+                if (!validateRating()) {
                     errors.push({
                         targetId: control.id || '',
                         label: getFieldLabel(control),
@@ -202,8 +202,7 @@
                 }
                 continue;
             }
-            const ok = validateField(control);
-            if (!ok) {
+            if (!validateField(control)) {
                 errors.push({
                     targetId: control.id || '',
                     label: getFieldLabel(control),
@@ -220,11 +219,11 @@
             return;
         }
         clearSummary();
+        const submittedData = new FormData(activeForm);
         const checkedRadio = ratingRadios.find((r) => r.checked);
         const ratingValue = checkedRadio ? checkedRadio.value : '';
-        const authorField = form.elements.author || form.elements.name;
-        const authorValue = authorField && 'value' in authorField ? authorField.value.trim() : '';
-        form.reset();
+        const authorValue = (readText(submittedData, 'author') || readText(submittedData, 'name')).trim();
+        activeForm.reset();
         for (const control of controls) {
             control.removeAttribute('aria-invalid');
             const errorEl = findErrorElement(control);
@@ -239,5 +238,5 @@
                 : `Дякуємо! Ваш відгук${ratingValue ? ` (оцінка ${ratingValue}/5)` : ''} успішно надіслано.`;
         }
     });
-})();
+}
 //# sourceMappingURL=feedback.js.map

@@ -22,7 +22,7 @@ function createFormatsTable(formats) {
         const tr = createElement('tr');
         const rowHeader = createElement('th', {
             text: entry.name,
-            attributes: { scope: 'row' }
+            attributes: { scope: 'row' },
         });
         const durationCell = createElement('td', { text: entry.duration });
         const priceCell = createElement('td', { text: formatPrice(entry.price) });
@@ -38,30 +38,36 @@ export function renderItemDetails(item, container, breadcrumbCurrent) {
     breadcrumbCurrent.textContent = item.title;
     const heading = createElement('h2', { text: item.title });
     const layout = createElement('div', { classNames: ['details-layout'] });
-    const mediaBox = createElement('div', { classNames: ['details-layout__media'] });
+    const mediaBox = createElement('div', {
+        classNames: ['details-layout__media'],
+    });
     const image = createElement('img', {
         classNames: ['card__image'],
         properties: {
             src: item.imageSrc,
-            alt: item.imageAlt
-        }
+            alt: item.imageAlt,
+        },
     });
     mediaBox.append(image);
-    const infoBox = createElement('div', { classNames: ['details-layout__info'] });
+    const infoBox = createElement('div', {
+        classNames: ['details-layout__info'],
+    });
     const description = createElement('p', { text: item.fullDescription });
     const availabilityText = item.inStock
         ? 'Запис відкрито'
-        : item.availabilityNote || 'Тимчасово недоступно';
+        : (item.availabilityNote ?? 'Тимчасово недоступно');
     const dl = createElement('dl', { classNames: ['details-layout__specs'] });
     dl.append(createSpecRow('Напрям роботи', item.categoryLabel), createSpecRow('Формат проведення', item.formatBadge), createSpecRow('Базова вартість', formatPrice(item.price)), createSpecRow('Статус запису', availabilityText), createSpecRow('У каталозі з', formatDate(item.addedAt)));
     infoBox.append(description, dl);
     layout.append(mediaBox, infoBox);
-    const formatsHeading = createElement('h3', { text: 'Формати та вартість сесій' });
+    const formatsHeading = createElement('h3', {
+        text: 'Формати та вартість сесій',
+    });
     const formatsTable = createFormatsTable(item.formats);
     const backLink = createElement('a', {
         text: 'Повернутися до каталогу',
         classNames: ['btn'],
-        attributes: { href: 'index.html' }
+        attributes: { href: 'index.html' },
     });
     container.replaceChildren(heading, layout, formatsHeading, formatsTable, backLink);
 }
@@ -71,12 +77,12 @@ export function renderNotFound(container, breadcrumbCurrent) {
     breadcrumbCurrent.textContent = notFoundTitle;
     const heading = createElement('h2', { text: notFoundTitle });
     const message = createElement('p', {
-        text: 'За вказаним ідентифікатором у каталозі студії «USVIDOM» позицію не знайдено або параметр відсутній.'
+        text: 'За вказаним ідентифікатором у каталозі студії «USVIDOM» позицію не знайдено або параметр відсутній.',
     });
     const backLink = createElement('a', {
         text: 'Повернутися до каталогу',
         classNames: ['btn'],
-        attributes: { href: 'index.html' }
+        attributes: { href: 'index.html' },
     });
     const box = createElement('div', { classNames: ['catalog__empty'] });
     box.append(heading, message, backLink);

@@ -43,7 +43,7 @@ export function renderStats(container, stats, categoryCounts) {
         }
         else {
             categoriesEl.textContent = entries
-                .map(([key, count]) => `${CATEGORY_TITLES[key] ?? key}: ${count}`)
+                .map(([key, count]) => `${CATEGORY_TITLES[key]}: ${count}`)
                 .join(' · ');
         }
     }

@@ -1,7 +1,8 @@
 import { createCard } from './card.js';
 import { clearElement } from './dom.js';
+import type { Category, PracticeItem } from './types/practice-item.js';
 
-const CATEGORY_NAMES = {
+const CATEGORY_NAMES: Readonly<Record<Category | 'all', string>> = {
   all: 'Усі',
   cbt: 'КПТ',
   body: 'Тілесні практики',
@@ -10,8 +11,22 @@ const CATEGORY_NAMES = {
   group: 'Групова терапія',
 };
 
-function createEmptyState(options = {}) {
-  const { totalCount = 0, query = '', category = 'all', onReset = null } = options;
+export interface RenderCatalogOptions {
+  readonly totalCount?: number;
+  readonly query?: string;
+  readonly category?: Category | 'all';
+  readonly onReset?: (() => void) | null;
+}
+
+export function createEmptyState(
+  options: RenderCatalogOptions = {},
+): HTMLDivElement {
+  const {
+    totalCount = 0,
+    query = '',
+    category = 'all',
+    onReset = null,
+  } = options;
 
   const wrapper = document.createElement('div');
   wrapper.className = 'catalog__empty';
@@ -26,7 +41,7 @@ function createEmptyState(options = {}) {
   }
 
   const trimmedQuery = query.trim();
-  const categoryLabel = CATEGORY_NAMES[category] ?? category;
+  const categoryLabel = CATEGORY_NAMES[category];
 
   if (trimmedQuery !== '' && category !== 'all') {
     message.textContent = `За запитом «${trimmedQuery}» у категорії «${categoryLabel}» нічого не знайдено.`;
@@ -52,10 +67,15 @@ function createEmptyState(options = {}) {
   return wrapper;
 }
 
-export function renderCatalog(items, container, template, options = {}) {
+export function renderCatalog(
+  items: readonly PracticeItem[],
+  container: HTMLElement,
+  template: HTMLTemplateElement,
+  options: RenderCatalogOptions = {},
+): void {
   clearElement(container);
 
-  if (!Array.isArray(items) || items.length === 0) {
+  if (items.length === 0) {
     container.append(createEmptyState(options));
     return;
   }

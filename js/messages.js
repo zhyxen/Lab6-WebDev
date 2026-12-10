@@ -1,35 +1,62 @@
+const VALIDITY_KEYS = [
+    'valueMissing',
+    'tooShort',
+    'tooLong',
+    'rangeUnderflow',
+    'rangeOverflow',
+    'stepMismatch',
+    'typeMismatch',
+    'patternMismatch',
+    'badInput',
+];
 const NATIVE_VALIDITY_MESSAGES = {
     valueMissing: (field) => {
-        if (field.type === 'checkbox') {
+        if (field instanceof HTMLInputElement && field.type === 'checkbox') {
             return 'Позначте це обов’язкове поле';
         }
         return 'Заповніть це обов’язкове поле';
     },
-    tooShort: (field) => `Введіть щонайменше ${field.minLength} символів (зараз ${field.value.length})`,
-    tooLong: (field) => `Введіть не більше ${field.maxLength} символів (зараз ${field.value.length})`,
-    rangeUnderflow: (field) => `Значення не може бути меншим за ${field.min}`,
-    rangeOverflow: (field) => `Значення не може бути більшим за ${field.max}`,
-    stepMismatch: (field) => `Оберіть значення з кроком ${field.step || 1}`,
+    tooShort: (field) => {
+        if (field instanceof HTMLSelectElement) {
+            return 'Значення занадто коротке';
+        }
+        return `Введіть щонайменше ${field.minLength} символів (зараз ${field.value.length})`;
+    },
+    tooLong: (field) => {
+        if (field instanceof HTMLSelectElement) {
+            return 'Значення занадто довге';
+        }
+        return `Введіть не більше ${field.maxLength} символів (зараз ${field.value.length})`;
+    },
+    rangeUnderflow: (field) => {
+        const min = field instanceof HTMLInputElement ? field.min : '';
+        return `Значення не може бути меншим за ${min}`;
+    },
+    rangeOverflow: (field) => {
+        const max = field instanceof HTMLInputElement ? field.max : '';
+        return `Значення не може бути більшим за ${max}`;
+    },
+    stepMismatch: (field) => {
+        const step = field instanceof HTMLInputElement && field.step ? field.step : '1';
+        return `Оберіть значення з кроком ${step}`;
+    },
     typeMismatch: (field) => {
-        if (field.type === 'email') {
+        if (field instanceof HTMLInputElement && field.type === 'email') {
             return 'Введіть коректну електронну адресу, наприклад name@example.com';
         }
-        if (field.type === 'url') {
+        if (field instanceof HTMLInputElement && field.type === 'url') {
             return 'Введіть коректне посилання у форматі https://...';
         }
         return 'Введіть значення у правильному форматі';
     },
     patternMismatch: (field) => field.dataset.patternMessage ||
         'Значення не відповідає очікуваному формату',
-    badInput: (field) => field.type === 'number'
+    badInput: (field) => field instanceof HTMLInputElement && field.type === 'number'
         ? 'Введіть коректне числове значення'
         : 'Перевірте коректність введеного значення',
 };
 export function getNativeMessage(field) {
-    if (!field || !field.validity) {
-        return '';
-    }
-    const failedKey = Object.keys(NATIVE_VALIDITY_MESSAGES).find((key) => field.validity[key]);
+    const failedKey = VALIDITY_KEYS.find((key) => field.validity[key]);
     if (!failedKey) {
         return '';
     }

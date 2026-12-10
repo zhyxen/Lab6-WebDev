@@ -1,7 +1,7 @@
-export function requireElement(selector, root = document) {
+export function requireElement(selector, type, root = document) {
     const element = root.querySelector(selector);
-    if (!element) {
-        throw new Error(`Required element not found: ${selector}`);
+    if (!(element instanceof type)) {
+        throw new Error(`Не знайдено елемент ${selector} потрібного типу`);
     }
     return element;
 }
@@ -10,12 +10,12 @@ export function createElement(tag, options = {}, ...children) {
     if (typeof options === 'string') {
         element.className = options;
     }
-    else if (options && typeof options === 'object') {
-        const { className, classNames, text, textContent, attributes, properties, dataset, ...rest } = options;
-        if (className) {
+    else {
+        const { className, classNames, text, textContent, attributes, properties, dataset, } = options;
+        if (className !== undefined) {
             element.className = className;
         }
-        if (Array.isArray(classNames) && classNames.length > 0) {
+        if (classNames && classNames.length > 0) {
             element.classList.add(...classNames);
         }
         if (text !== undefined) {
@@ -24,24 +24,25 @@ export function createElement(tag, options = {}, ...children) {
         if (textContent !== undefined) {
             element.textContent = String(textContent);
         }
-        if (properties && typeof properties === 'object') {
+        if (properties) {
             Object.assign(element, properties);
         }
-        if (dataset && typeof dataset === 'object') {
+        if (dataset) {
             for (const [key, val] of Object.entries(dataset)) {
                 if (val !== undefined && val !== null) {
                     element.dataset[key] = String(val);
                 }
             }
         }
-        const extraAttrs = { ...(attributes || {}), ...rest };
-        for (const [key, val] of Object.entries(extraAttrs)) {
-            if (val !== undefined && val !== null && val !== false) {
-                element.setAttribute(key, val === true ? '' : String(val));
+        if (attributes) {
+            for (const [key, val] of Object.entries(attributes)) {
+                if (val !== undefined && val !== null && val !== false) {
+                    element.setAttribute(key, val === true ? '' : String(val));
+                }
             }
         }
     }
-    for (const child of children.flat()) {
+    for (const child of children) {
         if (child === null || child === undefined || child === false) {
             continue;
         }

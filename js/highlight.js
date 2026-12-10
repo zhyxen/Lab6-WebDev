@@ -13,10 +13,6 @@ export function createHighlightedText(text, query) {
     const mark = document.createElement('mark');
     mark.className = 'search-mark';
     mark.textContent = source.slice(index, index + needle.length);
-    return [
-        source.slice(0, index),
-        mark,
-        source.slice(index + needle.length),
-    ];
+    return [source.slice(0, index), mark, source.slice(index + needle.length)];
 }
 //# sourceMappingURL=highlight.js.map

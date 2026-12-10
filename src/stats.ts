@@ -1,10 +1,11 @@
 import { formatPrice } from './format.js';
+import type { Category } from './types/practice-item.js';
 
 const numberFormatter = new Intl.NumberFormat('uk-UA', {
   maximumFractionDigits: 0,
 });
 
-const CATEGORY_TITLES = {
+const CATEGORY_TITLES: Readonly<Record<Category, string>> = {
   cbt: 'КПТ',
   body: 'Тілесні практики',
   art: 'Арт-терапія',
@@ -12,7 +13,19 @@ const CATEGORY_TITLES = {
   group: 'Групова терапія',
 };
 
-export function renderStats(container, stats, categoryCounts) {
+export interface StatsSummary {
+  readonly count: number;
+  readonly average: number | null;
+  readonly min: number | null;
+  readonly max: number | null;
+  readonly inStock: number;
+}
+
+export function renderStats(
+  container: HTMLElement | null,
+  stats: StatsSummary,
+  categoryCounts: Partial<Record<Category, number>>,
+): void {
   if (!container) {
     return;
   }
@@ -46,12 +59,12 @@ export function renderStats(container, stats, categoryCounts) {
   }
 
   if (categoriesEl) {
-    const entries = Object.entries(categoryCounts);
+    const entries = Object.entries(categoryCounts) as Array<[Category, number]>;
     if (entries.length === 0) {
       categoriesEl.textContent = '—';
     } else {
       categoriesEl.textContent = entries
-        .map(([key, count]) => `${CATEGORY_TITLES[key] ?? key}: ${count}`)
+        .map(([key, count]) => `${CATEGORY_TITLES[key]}: ${count}`)
         .join(' · ');
     }
   }

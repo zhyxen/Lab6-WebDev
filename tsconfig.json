@@ -11,8 +11,6 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "sourceMap": true,
-    "allowJs": true,
-    "checkJs": false
   },
   "include": ["src"]
 }

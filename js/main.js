@@ -1,29 +1,34 @@
-import { CATALOG_ITEMS } from './data.js';
-import { applyFilters, calculateStats, countByCategory } from './collection.js';
-import { DEFAULT_STATE, readFilterState } from './filters.js';
-import { debounce } from './debounce.js';
-import { renderCatalog } from './catalog.js';
-import { renderStats } from './stats.js';
 import { initCatalogActions } from './actions.js';
+import { renderCatalog } from './catalog.js';
+import { applyFilters, calculateStats, countByCategory, } from './collection.js';
+import { CATALOG_ITEMS } from './data.js';
+import { debounce } from './debounce.js';
+import { requireElement } from './dom.js';
+import { DEFAULT_STATE, readFilterState } from './filters.js';
 import { pluralize } from './format.js';
-const catalogGrid = document.querySelector('[data-catalog-grid]');
-const cardTemplate = document.querySelector('#card-template');
+import { renderStats } from './stats.js';
+const RESULTS_FORMS = {
+    one: 'позицію',
+    few: 'позиції',
+    many: 'позицій',
+    other: 'позицій',
+};
+const catalogGrid = requireElement('[data-catalog-grid]', HTMLElement);
+const cardTemplate = requireElement('#card-template', HTMLTemplateElement);
+const filtersForm = requireElement('[data-filters-form]', HTMLFormElement);
 const favoritesCounter = document.querySelector('[data-favorites-counter]');
-const filtersForm = document.querySelector('[data-filters-form]');
 const statsContainer = document.querySelector('[data-stats-panel]');
 const resultsStatus = document.querySelector('[data-results-status]');
+const favoritesEl = favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
+const statsEl = statsContainer instanceof HTMLElement ? statsContainer : null;
+const statusEl = resultsStatus instanceof HTMLElement ? resultsStatus : null;
 let state = { ...DEFAULT_STATE };
 function handleResetFilters() {
     state = { ...DEFAULT_STATE };
-    if (filtersForm) {
-        filtersForm.reset();
-    }
+    filtersForm.reset();
     updatePage();
 }
 function updatePage() {
-    if (!catalogGrid || !cardTemplate) {
-        return;
-    }
     const filteredItems = applyFilters(CATALOG_ITEMS, state);
     const stats = calculateStats(filteredItems);
     const categoryCounts = countByCategory(filteredItems);
@@ -33,48 +38,40 @@ function updatePage() {
         category: state.category,
         onReset: handleResetFilters,
     });
-    renderStats(statsContainer, stats, categoryCounts);
-    if (resultsStatus) {
-        resultsStatus.textContent = `Знайдено ${pluralize(filteredItems.length, [
-            'позицію',
-            'позиції',
-            'позицій',
-        ])} із ${CATALOG_ITEMS.length}`;
+    renderStats(statsEl, stats, categoryCounts);
+    if (statusEl) {
+        statusEl.textContent = `Знайдено ${pluralize(filteredItems.length, RESULTS_FORMS)} із ${CATALOG_ITEMS.length}`;
     }
 }
 const debouncedSearchUpdate = debounce((nextQuery) => {
     state = { ...state, query: nextQuery };
     updatePage();
 }, 250);
-if (filtersForm) {
-    filtersForm.addEventListener('input', (event) => {
-        const target = event.target;
-        if (target instanceof HTMLInputElement && target.name === 'query') {
-            debouncedSearchUpdate(target.value);
+filtersForm.addEventListener('input', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === 'query') {
+        debouncedSearchUpdate(target.value);
+    }
+});
+filtersForm.addEventListener('change', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement ||
+        target instanceof HTMLSelectElement) {
+        if (target.name === 'category' || target.name === 'sort') {
+            state = readFilterState(new FormData(filtersForm));
+            updatePage();
         }
-    });
-    filtersForm.addEventListener('change', (event) => {
-        const target = event.target;
-        if (target instanceof HTMLInputElement ||
-            target instanceof HTMLSelectElement) {
-            if (target.name === 'category' || target.name === 'sort') {
-                state = readFilterState(filtersForm);
-                updatePage();
-            }
-        }
-    });
-    filtersForm.addEventListener('submit', (event) => {
-        event.preventDefault();
-        state = readFilterState(filtersForm);
-        updatePage();
-    });
-    filtersForm.addEventListener('reset', () => {
-        state = { ...DEFAULT_STATE };
-        updatePage();
-    });
-}
-if (catalogGrid && cardTemplate) {
-    initCatalogActions(catalogGrid, favoritesCounter);
+    }
+});
+filtersForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    state = readFilterState(new FormData(filtersForm));
     updatePage();
-}
+});
+filtersForm.addEventListener('reset', () => {
+    state = { ...DEFAULT_STATE };
+    updatePage();
+});
+initCatalogActions(catalogGrid, favoritesEl);
+updatePage();
 //# sourceMappingURL=main.js.map

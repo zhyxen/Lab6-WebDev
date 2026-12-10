@@ -1,10 +1,13 @@
+import { getFields } from './form-fields.js';
 import { getNativeMessage } from './messages.js';
+export function buildRuleMap(rules) {
+    const entries = Object.entries(rules).filter((entry) => Array.isArray(entry[1]));
+    return new Map(entries);
+}
 function getErrorElement(form, field) {
-    if (!form || !field) {
-        return null;
-    }
     if (field.dataset.errorTarget) {
-        return form.querySelector(field.dataset.errorTarget);
+        const target = form.querySelector(field.dataset.errorTarget);
+        return target instanceof HTMLElement ? target : null;
     }
     const describedBy = field.getAttribute('aria-describedby') || '';
     const ids = describedBy.split(/\s+/).filter(Boolean);
@@ -14,22 +17,21 @@ function getErrorElement(form, field) {
     }
     return null;
 }
-function getGroupContainer(form, field) {
-    if (field.type === 'radio' || field.type === 'checkbox') {
+function getGroupContainer(field) {
+    if (field instanceof HTMLInputElement &&
+        (field.type === 'radio' || field.type === 'checkbox')) {
         const fieldset = field.closest('fieldset');
-        if (fieldset) {
+        if (fieldset instanceof HTMLElement) {
             return fieldset;
         }
     }
-    return field.closest('.form__field, .filters-bar__control') || field.parentElement;
+    const container = field.closest('.form__field, .filters-bar__control');
+    return container instanceof HTMLElement ? container : field.parentElement;
 }
 export function clearFieldError(form, field) {
-    if (!field) {
-        return;
-    }
     field.setCustomValidity('');
     field.removeAttribute('aria-invalid');
-    const group = getGroupContainer(form, field);
+    const group = getGroupContainer(field);
     if (group) {
         group.classList.remove('has-error');
     }
@@ -39,11 +41,11 @@ export function clearFieldError(form, field) {
     }
 }
 export function showFieldError(form, field, message) {
-    if (!field || !message) {
+    if (!message) {
         return;
     }
     field.setAttribute('aria-invalid', 'true');
-    const group = getGroupContainer(form, field);
+    const group = getGroupContainer(field);
     if (group) {
         group.classList.add('has-error');
     }
@@ -52,17 +54,14 @@ export function showFieldError(form, field, message) {
         errorEl.textContent = message;
     }
 }
-export function validateField(field, rules = {}, context = {}) {
-    if (!field) {
-        return '';
-    }
+export function validateField(field, ruleMap, context) {
     field.setCustomValidity('');
     const nativeMessage = getNativeMessage(field);
     if (nativeMessage !== '') {
         field.setCustomValidity(nativeMessage);
         return nativeMessage;
     }
-    const fieldRules = rules[field.name] ?? [];
+    const fieldRules = ruleMap.get(field.name) ?? [];
     for (const rule of fieldRules) {
         const customMessage = rule(field.value, context);
         if (customMessage !== '') {
@@ -73,11 +72,12 @@ export function validateField(field, rules = {}, context = {}) {
     field.setCustomValidity('');
     return '';
 }
-export function checkAndDisplayField(form, field, rules = {}, context = {}) {
-    if (!field || field.disabled || field.type === 'hidden') {
+export function checkAndDisplayField(form, field, ruleMap, context) {
+    if (field.disabled ||
+        (field instanceof HTMLInputElement && field.type === 'hidden')) {
         return '';
     }
-    const message = validateField(field, rules, context);
+    const message = validateField(field, ruleMap, context);
     if (message !== '') {
         showFieldError(form, field, message);
     }
@@ -100,51 +100,49 @@ export function renderErrorSummary(summaryEl, errors = []) {
     heading.textContent = `У формі є помилки: ${errors.length}`;
     const list = document.createElement('ul');
     list.className = 'error-summary__list';
-    errors.forEach(({ fieldId, label, message }) => {
+    for (const { fieldId, label, message } of errors) {
         const li = document.createElement('li');
         const link = document.createElement('a');
         link.href = fieldId ? `#${fieldId}` : '#';
         link.textContent = label ? `${label}: ${message}` : message;
         li.append(link);
         list.append(li);
-    });
+    }
     summaryEl.append(heading, list);
     summaryEl.hidden = false;
     summaryEl.focus();
 }
-export function validateForm(form, rules = {}, getContext = () => ({}), summaryEl = null) {
-    if (!form) {
-        return { isValid: true, errors: [] };
-    }
-    const controls = Array.from(form.elements).filter((el) => (el instanceof HTMLInputElement ||
-        el instanceof HTMLSelectElement ||
-        el instanceof HTMLTextAreaElement) &&
-        !el.disabled &&
-        el.type !== 'hidden' &&
-        el.type !== 'submit' &&
-        el.type !== 'reset' &&
-        el.type !== 'button');
+export function validateForm(form, ruleMap, getContext, summaryEl = null) {
+    const controls = getFields(form).filter((el) => !el.disabled &&
+        !(el instanceof HTMLInputElement &&
+            (el.type === 'hidden' ||
+                el.type === 'submit' ||
+                el.type === 'reset' ||
+                el.type === 'button')));
     const seenGroups = new Set();
     const errors = [];
-    controls.forEach((field) => {
-        const groupKey = field.type === 'radio' ? `radio:${field.name}` : `field:${field.name}`;
+    for (const field of controls) {
+        const isRadio = field instanceof HTMLInputElement && field.type === 'radio';
+        const groupKey = isRadio ? `radio:${field.name}` : `field:${field.name}`;
         if (seenGroups.has(groupKey)) {
-            return;
+            continue;
         }
         seenGroups.add(groupKey);
-        const context = getContext(field);
-        const message = checkAndDisplayField(form, field, rules, context);
+        const context = getContext();
+        const message = checkAndDisplayField(form, field, ruleMap, context);
         if (message !== '') {
-            const labelEl = (field.id && form.querySelector(`label[for="${field.id}"]`)) ||
+            const labelEl = (field.id ? form.querySelector(`label[for="${field.id}"]`) : null) ||
                 field.closest('fieldset')?.querySelector('legend');
-            const labelText = labelEl ? labelEl.textContent.trim() : field.name;
+            const labelText = labelEl && labelEl.textContent
+                ? labelEl.textContent.trim()
+                : field.name;
             errors.push({
                 fieldId: field.id || '',
                 label: labelText,
                 message,
             });
         }
-    });
+    }
     renderErrorSummary(summaryEl, errors);
     return {
         isValid: errors.length === 0,

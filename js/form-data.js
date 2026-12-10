@@ -1,84 +1,71 @@
-function cleanText(value) {
-    return String(value ?? '').trim().replace(/\s+/g, ' ');
-}
-function parseNullableNumber(value) {
-    const trimmed = String(value ?? '').trim();
-    if (trimmed === '') {
-        return null;
+import { isFormField } from './form-fields.js';
+import { normalizeSpaces, parseOptionalNumber, readText, } from './form-values.js';
+import { isCategory } from './guards.js';
+export function formDataToItem(data) {
+    const title = normalizeSpaces(readText(data, 'title'));
+    if (title === '') {
+        return { ok: false, field: 'title' };
     }
-    const num = Number(trimmed);
-    return Number.isFinite(num) ? num : null;
-}
-const CATEGORY_LABELS = {
-    cbt: 'КПТ',
-    body: 'Тілесні практики',
-    art: 'Арт-терапія',
-    family: 'Сімейне консультування',
-    group: 'Групова терапія',
-};
-export function formDataToItem(formData, existingItem = null) {
-    const title = cleanText(formData.get('title'));
-    const category = cleanText(formData.get('category')) || 'cbt';
-    const formatBadge = cleanText(formData.get('formatBadge')) || 'У студії (м. Буча)';
-    const price = parseNullableNumber(formData.get('price')) ?? 0;
-    const inStock = formData.has('inStock');
-    const addedAt = cleanText(formData.get('addedAt'));
-    const code = cleanText(formData.get('code'));
-    const summary = cleanText(formData.get('summary'));
-    const description = cleanText(formData.get('description'));
-    const location = cleanText(formData.get('location')) || null;
-    const id = cleanText(formData.get('id')) ||
-        existingItem?.id ||
-        (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-            ? crypto.randomUUID()
-            : `item-${Date.now()}`);
+    const code = normalizeSpaces(readText(data, 'code'));
+    if (code === '') {
+        return { ok: false, field: 'code' };
+    }
+    const category = readText(data, 'category');
+    if (!isCategory(category)) {
+        return { ok: false, field: 'category' };
+    }
+    const price = parseOptionalNumber(readText(data, 'price'));
+    if (price === null || price <= 0) {
+        return { ok: false, field: 'price' };
+    }
+    const addedAt = normalizeSpaces(readText(data, 'addedAt'));
+    if (addedAt === '') {
+        return { ok: false, field: 'addedAt' };
+    }
+    const summary = normalizeSpaces(readText(data, 'summary'));
+    const description = normalizeSpaces(readText(data, 'description'));
+    const formatBadge = normalizeSpaces(readText(data, 'formatBadge')) || 'У студії (м. Буча)';
+    const locationRaw = normalizeSpaces(readText(data, 'location'));
+    const location = locationRaw === '' ? null : locationRaw;
+    const inStock = data.has('inStock');
     return {
-        id,
-        code,
-        title,
-        category,
-        categoryLabel: CATEGORY_LABELS[category] ?? category,
-        formatBadge,
-        location: location ?? 'Студія, м. Буча',
-        price,
-        inStock,
-        addedAt,
-        imageSrc: existingItem?.imageSrc || 'images/nataliia_poroshynska.jpg',
-        imageAlt: existingItem?.imageAlt || `${title} — студія USVIDOM`,
-        summary,
-        description,
-        formats: existingItem?.formats || [
-            {
-                name: title,
-                duration: '50 хв',
-                price,
-                location: location ?? 'Онлайн або студія',
-            },
-        ],
+        ok: true,
+        item: {
+            code,
+            title,
+            category,
+            formatBadge,
+            location,
+            price,
+            addedAt,
+            inStock,
+            summary,
+            description,
+            imageSrc: 'images/nataliia_poroshynska.jpg',
+            imageAlt: `${title} — студія USVIDOM`,
+            options: [],
+        },
     };
 }
-export function fillForm(form, data = {}) {
-    if (!form || !data || typeof data !== 'object') {
-        return;
-    }
-    Object.entries(data).forEach(([key, val]) => {
-        const control = form.elements[key];
+export function fillForm(form, data) {
+    for (const [key, val] of Object.entries(data)) {
+        const control = form.elements.namedItem(key);
         if (!control) {
-            return;
+            continue;
         }
-        if (typeof RadioNodeList !== 'undefined' && control instanceof RadioNodeList) {
-            control.value = val == null ? '' : String(val);
-            return;
+        if (typeof RadioNodeList !== 'undefined' &&
+            control instanceof RadioNodeList) {
+            control.value = val === null || val === undefined ? '' : String(val);
+            continue;
         }
-        if (control instanceof HTMLInputElement && control.type === 'checkbox') {
-            control.checked = Boolean(val);
-            return;
+        if (control instanceof Element && isFormField(control)) {
+            if (control instanceof HTMLInputElement && control.type === 'checkbox') {
+                control.checked = Boolean(val);
+            }
+            else {
+                control.value = val === null || val === undefined ? '' : String(val);
+            }
         }
-        if (control instanceof HTMLInputElement ||
-            control instanceof HTMLSelectElement ||
-            control instanceof HTMLTextAreaElement) {
-            control.value = val == null ? '' : String(val);
-        }
-    });
+    }
 }
 //# sourceMappingURL=form-data.js.map
