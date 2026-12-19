@@ -1,0 +1,14 @@
+import { PRACTICE_ITEMS } from './data.js'; // підстав свою назву масиву
+import { REVIEWS_DATA } from './reviews-data.js';
+
+console.log(
+  JSON.stringify(
+    {
+      $schema: '../node_modules/json-server/schema.json',
+      items: PRACTICE_ITEMS,
+      reviews: REVIEWS_DATA,
+    },
+    null,
+    2
+  )
+);

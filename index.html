@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог спеціалістів та послуг — Психологічна студія «USVIDOM»</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__brand">
+      <h1 class="site-header__title">Психологічна студія «USVIDOM»</h1>
+      <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
+    </div>
+
+    <nav class="site-nav" aria-label="Основна навігація">
+      <a href="index.html" class="nav-link" aria-current="page">Каталог</a>
+      <a href="about.html" class="nav-link">Про проєкт</a>
+      <a href="admin.html" class="nav-link">Адміністрування</a>
+      <a href="#filter-query" class="nav-link">Пошук</a>
+      <a href="#feedback-section" class="nav-link">Відгуки</a>
+    </nav>
+
+    <form class="site-header__search" role="search" action="#" method="get">
+      <label for="search-input">Пошук</label>
+      <input id="search-input" name="q" type="search" placeholder="Пошук у студії...">
+      <button type="submit" class="btn">Знайти</button>
+    </form>
+
+    <div class="site-header__favorites" aria-live="polite" data-favorites-counter>
+      У вибраному 0 позицій
+    </div>
+  </header>
+
+  <main class="site-main">
+    <section class="catalog" aria-labelledby="catalog-title">
+      <h2 id="catalog-title" class="catalog__title">Наші спеціалісти та послуги</h2>
+
+      <form class="filters-bar" action="#" method="get" data-filters-form>
+        <div class="filters-bar__control">
+          <label for="filter-query">Пошук за ім'ям або описом</label>
+          <input id="filter-query" name="query" type="search" placeholder="Наприклад, звукотерапія або КПТ">
+        </div>
+
+        <div class="filters-bar__control">
+          <label for="filter-sort">Сортування</label>
+          <select id="filter-sort" name="sort">
+            <option value="title-asc" selected>За назвою (А — Я)</option>
+            <option value="price-asc">Вартість: від меншої</option>
+            <option value="price-desc">Вартість: від більшої</option>
+            <option value="date-desc">За датою додавання (новіші)</option>
+          </select>
+        </div>
+
+        <fieldset class="filters-bar__fieldset">
+          <legend>Категорія напряму</legend>
+          <div class="chips">
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="all" checked>
+              <span class="chip__label">Усі</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="cbt">
+              <span class="chip__label">КПТ</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="body">
+              <span class="chip__label">Тілесні практики</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="art">
+              <span class="chip__label">Арт-терапія</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="family">
+              <span class="chip__label">Сімейне консультування</span>
+            </label>
+            <label class="chip">
+              <input class="chip__input" type="radio" name="category" value="group">
+              <span class="chip__label">Групова терапія</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="filters-bar__actions">
+          <button type="reset" class="btn btn--secondary">Скинути</button>
+        </div>
+      </form>
+
+      <section class="stats-section" aria-label="Статистика відібраних позицій">
+        <p class="catalog__status" aria-live="polite" data-results-status>Знайдено 12 позицій із 12</p>
+        <dl class="stats-panel" data-stats-panel>
+          <div class="stats-panel__item">
+            <dt>Відібрано позицій</dt>
+            <dd data-stat="count">12</dd>
+          </div>
+          <div class="stats-panel__item">
+            <dt>Середня вартість</dt>
+            <dd data-stat="average">—</dd>
+          </div>
+          <div class="stats-panel__item">
+            <dt>Діапазон цін</dt>
+            <dd data-stat="range">—</dd>
+          </div>
+          <div class="stats-panel__item">
+            <dt>Відкрито запис</dt>
+            <dd data-stat="inStock">—</dd>
+          </div>
+          <div class="stats-panel__item stats-panel__item--wide">
+            <dt>За напрямами</dt>
+            <dd data-stat="categories">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <noscript>
+        <p class="catalog__empty">
+          Для відображення каталогу спеціалістів та послуг увімкніть JavaScript у налаштуваннях браузера.
+        </p>
+      </noscript>
+
+      <div class="catalog__grid" data-catalog-grid></div>
+
+      <template id="card-template">
+        <article class="card">
+          <div class="card__meta">
+            <span class="card__category"></span>
+            <span class="card__badge"></span>
+            <img class="card__image" alt="">
+            <time class="card__date" datetime="2026-01-01"></time>
+          </div>
+
+          <h3 class="card__title"></h3>
+
+          <div class="card__text">
+            <p class="card__summary"></p>
+            <p class="card__full-description" hidden></p>
+            <p class="card__availability" hidden></p>
+          </div>
+
+          <div class="card__footer">
+            <data class="card__price"></data>
+            <div class="card__actions">
+              <button
+                type="button"
+                class="btn btn--secondary"
+                data-action="favorite"
+                aria-pressed="false"
+              >
+                У вибране
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary"
+                data-action="toggle-description"
+                aria-expanded="false"
+              >
+                Показати опис
+              </button>
+              <a class="card__link" href="details.html">Детальніше</a>
+            </div>
+          </div>
+        </article>
+      </template>
+    </section>
+
+    <section id="feedback-section" class="feedback-section" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading" class="feedback-section__title">Залишити відгук про студію «USVIDOM»</h2>
+
+      <div
+        class="error-summary"
+        data-feedback-summary
+        tabindex="-1"
+        role="region"
+        aria-label="Зведення помилок форми відгуку"
+        hidden
+      ></div>
+
+      <form class="feedback-form" data-feedback-form>
+        <div class="form__field">
+          <label for="feedback-author">Ваше ім'я</label>
+          <input
+            id="feedback-author"
+            name="author"
+            type="text"
+            required
+            minlength="2"
+            maxlength="80"
+            aria-describedby="feedback-author-hint feedback-author-error"
+          >
+          <p id="feedback-author-hint" class="form__hint">Вкажіть ім'я або псевдонім (від 2 символів).</p>
+          <p id="feedback-author-error" class="form__error"></p>
+        </div>
+
+        <fieldset class="form__field" aria-describedby="rating-hint rating-error">
+          <legend>Оцінка відвідування (від 1 до 5)</legend>
+          <p id="rating-hint" class="form__hint">Оберіть оцінку від 1 до 5.</p>
+          <div class="rating-group">
+            <label for="rating-1"><input id="rating-1" type="radio" name="rating" value="1"> 1</label>
+            <label for="rating-2"><input id="rating-2" type="radio" name="rating" value="2"> 2</label>
+            <label for="rating-3"><input id="rating-3" type="radio" name="rating" value="3"> 3</label>
+            <label for="rating-4"><input id="rating-4" type="radio" name="rating" value="4"> 4</label>
+            <label for="rating-5"><input id="rating-5" type="radio" name="rating" value="5"> 5</label>
+          </div>
+          <p id="rating-error" class="form__error"></p>
+        </fieldset>
+
+        <div class="form__field">
+          <label for="feedback-comment">Ваш відгук</label>
+          <textarea
+            id="feedback-comment"
+            name="comment"
+            required
+            minlength="10"
+            maxlength="600"
+            rows="4"
+            aria-describedby="feedback-comment-hint feedback-comment-error"
+          ></textarea>
+          <p id="feedback-comment-hint" class="form__hint">Поділіться враженнями (щонайменше 10 символів).</p>
+          <p id="feedback-comment-error" class="form__error"></p>
+        </div>
+
+        <div class="form__field form__field--checkbox">
+          <input
+            id="feedback-agree"
+            name="agree"
+            type="checkbox"
+            required
+            aria-describedby="feedback-agree-error"
+          >
+          <label for="feedback-agree">Погоджуюся на публікацію відгуку</label>
+          <p id="feedback-agree-error" class="form__error"></p>
+        </div>
+
+        <div class="form__actions">
+          <button type="submit" class="btn">Надіслати відгук</button>
+          <button type="reset" class="btn btn--secondary">Очистити</button>
+        </div>
+      </form>
+
+      <div
+        class="feedback-status"
+        data-feedback-status
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Психологічна студія «USVIDOM», м. Буча</p>
+    <p>Індивідуальні сесії, групові практики та підтримка ментального здоров'я</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/feedback.js"></script>
+</body>
+</html>
