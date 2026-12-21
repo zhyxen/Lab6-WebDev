@@ -1,6 +1,4 @@
-import type { Category, PracticeItem } from './types/practice-item.js';
-import type { Review } from './types/review.js';
-import type { PracticeService } from './practice-service.js';
+import { buildCatalogParams } from './catalog-query.js';
 import {
   HttpError,
   NetworkError,
@@ -8,12 +6,45 @@ import {
   ParseError,
   isAbortError,
 } from './errors.js';
-import { isPracticeItem, isReview, parseList, parseOne } from './parse.js';
+import {
+  isPracticeItem,
+  isReview,
+  parseList,
+  parseOne,
+  parsePageResponse,
+} from './parse.js';
+import type { PracticeService } from './practice-service.js';
+import {
+  PER_PAGE,
+  type CatalogQuery,
+  type Page,
+} from './types/catalog-query.js';
+import type { MenuItemPatch } from './types/menu-item-patch.js';
+import type {
+  Category,
+  NewPracticeItem,
+  PracticeItem,
+} from './types/practice-item.js';
+import type { Review } from './types/review.js';
 
 export type FetchFn = typeof fetch;
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 function normalize(query: string): string {
   return query.trim().toLowerCase();
+}
+
+export function createRequestInit(
+  method: HttpMethod,
+  body: unknown,
+  signal?: AbortSignal,
+): RequestInit {
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (body === undefined) {
+    return { method, headers, signal };
+  }
+  headers['Content-Type'] = 'application/json';
+  return { method, headers, body: JSON.stringify(body), signal };
 }
 
 export function buildUrl(
@@ -45,14 +76,11 @@ export function buildSearchParams(query: string): Record<string, string> {
 export async function requestText(
   fetchFn: FetchFn,
   url: URL,
-  signal?: AbortSignal,
+  init: RequestInit = createRequestInit('GET', undefined),
 ): Promise<string> {
   let response: Response;
   try {
-    response = await fetchFn(url, {
-      headers: { Accept: 'application/json' },
-      signal,
-    });
+    response = await fetchFn(url, init);
   } catch (error) {
     if (isAbortError(error)) {
       throw error;
@@ -84,7 +112,11 @@ export function createHttpService(
     signal?: AbortSignal,
   ): Promise<T[]> {
     const url = buildUrl(baseUrl, path, params);
-    const text = await requestText(fetchFn, url, signal);
+    const text = await requestText(
+      fetchFn,
+      url,
+      createRequestInit('GET', undefined, signal),
+    );
     return parseOrThrow(() => parseList(text, isItem));
   }
 
@@ -97,7 +129,11 @@ export function createHttpService(
       const url = buildUrl(baseUrl, `items/${encodeURIComponent(id)}`);
       let text: string;
       try {
-        text = await requestText(fetchFn, url, signal);
+        text = await requestText(
+          fetchFn,
+          url,
+          createRequestInit('GET', undefined, signal),
+        );
       } catch (error) {
         if (error instanceof HttpError && error.status === 404) {
           throw new NotFoundError(id);
@@ -130,6 +166,89 @@ export function createHttpService(
       signal?: AbortSignal,
     ): Promise<readonly Review[]> {
       return getList('reviews', { itemId }, isReview, signal);
+    },
+
+    async getPage(
+      query: CatalogQuery,
+      signal?: AbortSignal,
+    ): Promise<Page<PracticeItem>> {
+      const url = buildUrl(
+        baseUrl,
+        'items',
+        buildCatalogParams(query, PER_PAGE),
+      );
+      const text = await requestText(
+        fetchFn,
+        url,
+        createRequestInit('GET', undefined, signal),
+      );
+      const page = parseOrThrow(() => {
+        const raw: unknown = JSON.parse(text);
+        return parsePageResponse(raw, isPracticeItem);
+      });
+      if (page === null) {
+        throw new ParseError();
+      }
+      return page;
+    },
+
+    async createItem(
+      item: NewPracticeItem,
+      signal?: AbortSignal,
+    ): Promise<PracticeItem> {
+      const url = buildUrl(baseUrl, 'items');
+      const text = await requestText(
+        fetchFn,
+        url,
+        createRequestInit('POST', item, signal),
+      );
+      const created = parseOrThrow(() => parseOne(text, isPracticeItem));
+      if (created === null) {
+        throw new ParseError();
+      }
+      return created;
+    },
+
+    async updateItem(
+      id: string,
+      patch: MenuItemPatch,
+      signal?: AbortSignal,
+    ): Promise<PracticeItem> {
+      const url = buildUrl(baseUrl, `items/${encodeURIComponent(id)}`);
+      let text: string;
+      try {
+        text = await requestText(
+          fetchFn,
+          url,
+          createRequestInit('PATCH', patch, signal),
+        );
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 404) {
+          throw new NotFoundError(id);
+        }
+        throw error;
+      }
+      const updated = parseOrThrow(() => parseOne(text, isPracticeItem));
+      if (updated === null) {
+        throw new ParseError();
+      }
+      return updated;
+    },
+
+    async deleteItem(id: string, signal?: AbortSignal): Promise<void> {
+      const url = buildUrl(baseUrl, `items/${encodeURIComponent(id)}`);
+      try {
+        await requestText(
+          fetchFn,
+          url,
+          createRequestInit('DELETE', undefined, signal),
+        );
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 404) {
+          throw new NotFoundError(id);
+        }
+        throw error;
+      }
     },
   };
 }

@@ -3,14 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-"scripts": {
-  "build": "tsc",
-  "watch": "tsc --watch",
-  "api": "json-server api/db.json --port 3000"
-},
-
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "api": "json-server api/db.json --port 3000",
+    "api:reset": "node -e \"require('node:fs').copyFileSync('api/db.seed.json', 'api/db.json')\"",
+    "checks": "npm run build && node js/checks.js"
+  },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "json-server": "^1.0.0-beta.15",
-    "typescript": "^7.0.2"
+    "typescript": "^5.0.0"
   }
 }

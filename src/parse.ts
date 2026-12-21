@@ -1,3 +1,4 @@
+import type { Page } from './types/catalog-query.js';
 import {
   CATEGORIES,
   type Category,
@@ -103,4 +104,57 @@ export function parseOne<T>(
 ): T | null {
   const data: unknown = JSON.parse(json);
   return isItem(data) ? data : null;
+}
+
+export interface RawPageResponse {
+  first: number | null;
+  prev: number | null;
+  next: number | null;
+  last: number | null;
+  pages: number;
+  items: number;
+  data: unknown[];
+}
+
+function isNullableNumber(value: unknown): value is number | null {
+  return value === null || (typeof value === 'number' && Number.isFinite(value));
+}
+
+export function isPageResponse(value: unknown): value is RawPageResponse {
+  if (!isRecord(value)) return false;
+  return (
+    isNullableNumber(value.first) &&
+    isNullableNumber(value.prev) &&
+    isNullableNumber(value.next) &&
+    isNullableNumber(value.last) &&
+    typeof value.pages === 'number' &&
+    Number.isFinite(value.pages) &&
+    typeof value.items === 'number' &&
+    Number.isFinite(value.items) &&
+    Array.isArray(value.data)
+  );
+}
+
+export function parsePageResponse(
+  raw: unknown,
+  isItem: (value: unknown) => value is PracticeItem,
+): Page<PracticeItem> | null {
+  if (!isPageResponse(raw)) return null;
+
+  const page =
+    raw.prev !== null ? raw.prev + 1 : raw.first !== null ? raw.first : 1;
+
+  const data: PracticeItem[] = [];
+  for (const entry of raw.data) {
+    if (isItem(entry)) {
+      data.push(entry);
+    }
+  }
+
+  return {
+    data,
+    page,
+    pages: Math.max(1, raw.pages),
+    total: raw.items,
+  };
 }

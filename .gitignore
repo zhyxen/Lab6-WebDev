@@ -1,0 +1,4 @@
+node_modules/
+api/db.json
+.DS_Store
+Thumbs.db

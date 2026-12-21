@@ -75,4 +75,37 @@ export function parseOne(json, isItem) {
     const data = JSON.parse(json);
     return isItem(data) ? data : null;
 }
+function isNullableNumber(value) {
+    return value === null || (typeof value === 'number' && Number.isFinite(value));
+}
+export function isPageResponse(value) {
+    if (!isRecord(value))
+        return false;
+    return (isNullableNumber(value.first) &&
+        isNullableNumber(value.prev) &&
+        isNullableNumber(value.next) &&
+        isNullableNumber(value.last) &&
+        typeof value.pages === 'number' &&
+        Number.isFinite(value.pages) &&
+        typeof value.items === 'number' &&
+        Number.isFinite(value.items) &&
+        Array.isArray(value.data));
+}
+export function parsePageResponse(raw, isItem) {
+    if (!isPageResponse(raw))
+        return null;
+    const page = raw.prev !== null ? raw.prev + 1 : raw.first !== null ? raw.first : 1;
+    const data = [];
+    for (const entry of raw.data) {
+        if (isItem(entry)) {
+            data.push(entry);
+        }
+    }
+    return {
+        data,
+        page,
+        pages: Math.max(1, raw.pages),
+        total: raw.items,
+    };
+}
 //# sourceMappingURL=parse.js.map

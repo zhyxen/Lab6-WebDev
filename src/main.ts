@@ -1,21 +1,24 @@
 import { initCatalogActions } from './actions.js';
+import { readCatalogQuery, writeCatalogQuery } from './catalog-query.js';
 import { renderCatalog } from './catalog.js';
-import {
-  applyFilters,
-  calculateStats,
-  countByCategory,
-} from './collection.js';
+import { calculateStats, countByCategory } from './collection.js';
 import { CATALOG_ITEMS } from './data.js';
 import { debounce } from './debounce.js';
 import { requireElement } from './dom.js';
 import { isAbortError } from './errors.js';
-import { DEFAULT_STATE, readFilterState } from './filters.js';
+import {
+  fillFilterForm,
+  readQueryFromForm,
+  type FilterFormElements,
+} from './filter-form.js';
 import { pluralize } from './format.js';
 import { createLatestRequest, withTimeout } from './latest-request.js';
 import { createMockService, readMockOptions } from './mock-service.js';
+import { NOTICES, readNotice } from './notice.js';
+import { readLinkTarget, renderPagination } from './pagination-view.js';
 import { REVIEWS_DATA } from './reviews-data.js';
 import { renderStats } from './stats.js';
-import type { FilterState } from './types/filter-state.js';
+import { DEFAULT_QUERY, type CatalogQuery } from './types/catalog-query.js';
 
 const RESULTS_FORMS = {
   one: 'позицію',
@@ -32,11 +35,32 @@ const filtersForm = requireElement('[data-filters-form]', HTMLFormElement);
 const favoritesCounter = document.querySelector('[data-favorites-counter]');
 const statsContainer = document.querySelector('[data-stats-panel]');
 const resultsStatus = document.querySelector('[data-results-status]');
+const paginationContainer = document.querySelector('[data-pagination]');
+const noticeContainer = document.querySelector('[data-notice]');
 
 const favoritesEl =
   favoritesCounter instanceof HTMLElement ? favoritesCounter : null;
 const statsEl = statsContainer instanceof HTMLElement ? statsContainer : null;
 const statusEl = resultsStatus instanceof HTMLElement ? resultsStatus : null;
+const paginationEl =
+  paginationContainer instanceof HTMLElement ? paginationContainer : null;
+const noticeEl = noticeContainer instanceof HTMLElement ? noticeContainer : null;
+
+const queryInput = filtersForm.elements.namedItem('query');
+const categorySelect = filtersForm.elements.namedItem('category');
+const sortSelect = filtersForm.elements.namedItem('sort');
+
+const filterElements: FilterFormElements | null =
+  queryInput instanceof HTMLInputElement &&
+  categorySelect instanceof HTMLSelectElement &&
+  sortSelect instanceof HTMLSelectElement
+    ? {
+        form: filtersForm,
+        queryInput,
+        categorySelect,
+        sortSelect,
+      }
+    : null;
 
 const service = createMockService(
   CATALOG_ITEMS,
@@ -45,7 +69,36 @@ const service = createMockService(
 );
 
 const nextSignal = createLatestRequest();
-let state: FilterState = { ...DEFAULT_STATE };
+let state: CatalogQuery = readCatalogQuery(
+  new URLSearchParams(window.location.search),
+);
+
+function syncUrl(query: CatalogQuery, replace = false): void {
+  const qs = writeCatalogQuery(query);
+  const nextUrl = `${window.location.pathname}${qs}`;
+  if (replace) {
+    window.history.replaceState(null, '', nextUrl);
+  } else {
+    window.history.pushState(null, '', nextUrl);
+  }
+}
+
+function showNoticeFromUrl(): void {
+  if (!noticeEl) return;
+  const notice = readNotice(new URLSearchParams(window.location.search));
+  if (notice === null) return;
+  noticeEl.textContent = NOTICES[notice];
+  noticeEl.hidden = false;
+
+  const params = new URLSearchParams(window.location.search);
+  params.delete('notice');
+  const qs = params.toString();
+  window.history.replaceState(
+    null,
+    '',
+    `${window.location.pathname}${qs === '' ? '' : `?${qs}`}`,
+  );
+}
 
 function showLoading(): void {
   catalogGrid.setAttribute('aria-busy', 'true');
@@ -63,36 +116,45 @@ function showError(message: string): void {
   errorEl.textContent = message;
   catalogGrid.append(errorEl);
 
+  if (paginationEl) {
+    paginationEl.replaceChildren();
+    paginationEl.hidden = true;
+  }
+
   if (statusEl) {
     statusEl.textContent = message;
   }
 }
 
-function handleResetFilters(): void {
-  state = { ...DEFAULT_STATE };
-  filtersForm.reset();
+function applyQuery(nextQuery: CatalogQuery, replaceUrl = false): void {
+  state = nextQuery;
+  if (filterElements) {
+    fillFilterForm(filterElements, state);
+  }
+  syncUrl(state, replaceUrl);
   void loadCatalog(state);
 }
 
-async function loadCatalog(currentState: FilterState): Promise<void> {
+function handleResetFilters(): void {
+  filtersForm.reset();
+  applyQuery({ ...DEFAULT_QUERY });
+}
+
+async function loadCatalog(currentState: CatalogQuery): Promise<void> {
   const signal = nextSignal();
   const requestSignal = withTimeout(signal, REQUEST_TIMEOUT_MS);
 
   showLoading();
 
   try {
-    const items = await service.searchItems(currentState.query, requestSignal);
-    const filteredItems = applyFilters(items, {
-      ...currentState,
-      query: '',
-    });
-    const stats = calculateStats(filteredItems);
-    const categoryCounts = countByCategory(filteredItems);
+    const page = await service.getPage(currentState, requestSignal);
+    const stats = calculateStats(page.data);
+    const categoryCounts = countByCategory(page.data);
 
     catalogGrid.removeAttribute('aria-busy');
 
-    renderCatalog(filteredItems, catalogGrid, cardTemplate, {
-      totalCount: items.length,
+    renderCatalog(page.data, catalogGrid, cardTemplate, {
+      totalCount: page.total,
       query: currentState.query,
       category: currentState.category,
       onReset: handleResetFilters,
@@ -100,11 +162,12 @@ async function loadCatalog(currentState: FilterState): Promise<void> {
 
     renderStats(statsEl, stats, categoryCounts);
 
-      if (statusEl) {
-      statusEl.textContent = `Знайдено ${pluralize(
-        filteredItems.length,
-        RESULTS_FORMS,
-      )}`;
+    if (paginationEl) {
+      renderPagination(paginationEl, currentState, page.page, page.pages);
+    }
+
+    if (statusEl) {
+      statusEl.textContent = `Знайдено ${pluralize(page.total, RESULTS_FORMS)}`;
     }
   } catch (error: unknown) {
     if (isAbortError(error) && signal.aborted) {
@@ -121,8 +184,7 @@ async function loadCatalog(currentState: FilterState): Promise<void> {
 }
 
 const debouncedSearchUpdate = debounce((nextQuery: string) => {
-  state = { ...state, query: nextQuery };
-  void loadCatalog(state);
+  applyQuery({ ...state, query: nextQuery, page: 1 });
 }, 250);
 
 filtersForm.addEventListener('input', (event) => {
@@ -139,22 +201,44 @@ filtersForm.addEventListener('change', (event) => {
     target instanceof HTMLSelectElement
   ) {
     if (target.name === 'category' || target.name === 'sort') {
-      state = readFilterState(new FormData(filtersForm));
-      void loadCatalog(state);
+      if (filterElements) {
+        applyQuery(readQueryFromForm(filterElements));
+      }
     }
   }
 });
 
 filtersForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  state = readFilterState(new FormData(filtersForm));
-  void loadCatalog(state);
+  if (filterElements) {
+    applyQuery(readQueryFromForm(filterElements));
+  }
 });
 
 filtersForm.addEventListener('reset', () => {
-  state = { ...DEFAULT_STATE };
+  applyQuery({ ...DEFAULT_QUERY });
+});
+
+if (paginationEl) {
+  paginationEl.addEventListener('click', (event) => {
+    const targetPage = readLinkTarget(event, paginationEl);
+    if (targetPage === null) return;
+    event.preventDefault();
+    applyQuery({ ...state, page: targetPage });
+  });
+}
+
+window.addEventListener('popstate', () => {
+  state = readCatalogQuery(new URLSearchParams(window.location.search));
+  if (filterElements) {
+    fillFilterForm(filterElements, state);
+  }
   void loadCatalog(state);
 });
 
+showNoticeFromUrl();
+if (filterElements) {
+  fillFilterForm(filterElements, state);
+}
 initCatalogActions(catalogGrid, favoritesEl);
 void loadCatalog(state);
