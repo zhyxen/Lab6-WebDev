@@ -1,4 +1,4 @@
-export const PER_PAGE = 6;
+export const PER_PAGE = 2;
 export const DEFAULT_QUERY = {
     query: '',
     category: 'all',

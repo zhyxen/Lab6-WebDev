@@ -1,118 +1,84 @@
 import { CATALOG_ITEMS } from './data.js';
 import { requireElement } from './dom.js';
-import { NotFoundError } from './errors.js';
-import { fillItemForm, setPending } from './form-state.js';
-import { diffItem, isEmptyPatch } from './item-diff.js';
 import { createMockService, readMockOptions } from './mock-service.js';
-import { REVIEWS_DATA } from './reviews-data.js';
-import { CATEGORIES, } from './types/practice-item.js';
 const form = requireElement('[data-edit-form]', HTMLFormElement);
-const deleteBtnEl = document.querySelector('[data-delete-btn]');
-const statusEl = document.querySelector('[data-form-status]');
-const deleteBtn = deleteBtnEl instanceof HTMLButtonElement ? deleteBtnEl : null;
-const status = statusEl instanceof HTMLElement ? statusEl : null;
-const service = createMockService(CATALOG_ITEMS, REVIEWS_DATA, readMockOptions(window.location.search));
-const itemId = new URLSearchParams(window.location.search).get('id') ?? '';
-let originalItem = null;
-function isCategory(value) {
-    return CATEGORIES.some((c) => c === value);
+const statusEl = requireElement('[data-edit-status]', HTMLElement);
+const submitButton = requireElement('button[type="submit"]', HTMLButtonElement);
+const deleteButton = requireElement('[data-delete-button]', HTMLButtonElement);
+const titleInput = requireElement('#edit-title', HTMLInputElement);
+const priceInput = requireElement('#edit-price', HTMLInputElement);
+const summaryInput = requireElement('#edit-summary', HTMLInputElement);
+const descriptionInput = requireElement('#edit-description', HTMLTextAreaElement);
+const stockInput = requireElement('#edit-stock', HTMLInputElement);
+const params = new URLSearchParams(window.location.search);
+const itemId = params.get('id') ?? 'p1';
+const service = createMockService(CATALOG_ITEMS, [], readMockOptions(window.location.search));
+function showStatus(message, isError) {
+    statusEl.hidden = false;
+    statusEl.style.color = isError ? '#b91c1c' : '#15803d';
+    statusEl.style.borderColor = isError ? '#b91c1c' : '#15803d';
+    statusEl.textContent = message;
 }
-function readEditedItem(targetForm, original) {
-    const data = new FormData(targetForm);
-    const rawCategory = String(data.get('category') ?? original.category);
-    const category = isCategory(rawCategory)
-        ? rawCategory
-        : original.category;
-    const rawLocation = String(data.get('location') ?? '').trim();
-    const rawNote = String(data.get('availabilityNote') ?? '').trim();
-    const price = Number(data.get('price') ?? original.price);
-    return {
-        code: String(data.get('code') ?? '').trim(),
-        title: String(data.get('title') ?? '').trim(),
-        category,
-        formatBadge: String(data.get('formatBadge') ?? '').trim(),
-        location: rawLocation === '' ? null : rawLocation,
-        price: Number.isFinite(price) ? price : original.price,
-        addedAt: String(data.get('addedAt') ?? '').trim() || original.addedAt,
-        inStock: data.get('inStock') === 'on',
-        ...(rawNote !== '' ? { availabilityNote: rawNote } : {}),
-        summary: String(data.get('summary') ?? '').trim(),
-        description: String(data.get('description') ?? '').trim(),
-        imageSrc: String(data.get('imageSrc') ?? '').trim(),
-        imageAlt: String(data.get('imageAlt') ?? '').trim(),
-        options: original.options,
-    };
-}
-async function init() {
-    if (itemId === '') {
-        if (status)
-            status.textContent = 'Не вказано id позиції.';
-        form.hidden = true;
-        return;
-    }
-    setPending(form, true, status, 'Завантаження…');
+async function loadItem() {
     try {
-        originalItem = await service.getItem(itemId);
-        fillItemForm(form, originalItem);
-        setPending(form, false, status);
-        if (status)
-            status.textContent = '';
+        const item = await service.getItem(itemId);
+        titleInput.value = item.title;
+        priceInput.value = String(item.price);
+        summaryInput.value = item.summary;
+        descriptionInput.value = item.description;
+        stockInput.checked = item.inStock;
     }
     catch (error) {
-        form.hidden = true;
-        if (status) {
-            status.textContent =
-                error instanceof NotFoundError
-                    ? 'Позицію не знайдено.'
-                    : 'Не вдалося завантажити позицію.';
-        }
-        console.error(error);
+        const message = error instanceof Error ? error.message : 'Не вдалося завантажити позицію.';
+        showStatus(`Помилка: ${message}`, true);
     }
 }
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (!originalItem || !form.reportValidity())
-        return;
-    const edited = readEditedItem(form, originalItem);
-    const patch = diffItem(originalItem, edited);
-    if (isEmptyPatch(patch)) {
-        if (status)
-            status.textContent = 'Змін не виявлено.';
-        return;
-    }
-    setPending(form, true, status, 'Збереження…');
+    const originalText = submitButton.textContent ?? 'Зберегти зміни';
+    submitButton.disabled = true;
+    submitButton.textContent = 'Збереження…';
+    statusEl.hidden = true;
     try {
-        originalItem = await service.updateItem(originalItem.id, patch);
-        fillItemForm(form, originalItem);
-        setPending(form, false, status);
-        if (status)
-            status.textContent = 'Зміни збережено.';
+        await service.updateItem(itemId, {
+            title: titleInput.value.trim(),
+            price: Number(priceInput.value),
+            summary: summaryInput.value.trim(),
+            description: descriptionInput.value.trim(),
+            inStock: stockInput.checked,
+        });
+        showStatus('Зміни збережено.', false);
     }
     catch (error) {
-        setPending(form, false, status);
-        if (status) {
-            status.textContent = 'Не вдалося зберегти зміни. Спробуйте ще раз.';
-        }
-        console.error(error);
+        const message = error instanceof Error
+            ? error.message
+            : 'Не вдалося зберегти зміни. Спробуйте ще раз.';
+        showStatus(`Помилка: ${message}`, true);
+    }
+    finally {
+        submitButton.disabled = false;
+        submitButton.textContent = originalText;
     }
 });
-if (deleteBtn) {
-    deleteBtn.addEventListener('click', async () => {
-        if (!originalItem)
-            return;
-        setPending(form, true, status, 'Видалення…');
-        try {
-            await service.deleteItem(originalItem.id);
-            window.location.assign('index.html?notice=deleted');
-        }
-        catch (error) {
-            setPending(form, false, status);
-            if (status) {
-                status.textContent = 'Не вдалося видалити позицію. Спробуйте ще раз.';
-            }
-            console.error(error);
-        }
-    });
-}
-void init();
+deleteButton.addEventListener('click', async () => {
+    const confirmed = window.confirm(`Видалити позицію «${titleInput.value || itemId}»? Цю дію неможливо скасувати.`);
+    if (!confirmed) {
+        return;
+    }
+    deleteButton.disabled = true;
+    deleteButton.textContent = 'Видалення…';
+    try {
+        await service.deleteItem(itemId);
+        window.location.href = 'index.html?notice=deleted';
+    }
+    catch (error) {
+        const message = error instanceof Error
+            ? error.message
+            : 'Не вдалося видалити позицію.';
+        showStatus(`Помилка: ${message}`, true);
+        deleteButton.disabled = false;
+        deleteButton.textContent = 'Видалити';
+    }
+});
+void loadItem();
 //# sourceMappingURL=edit-page.js.map

@@ -1,14 +1,14 @@
-import type { Category } from './practice-item.js';
 import type { SortKey } from './filter-state.js';
+import type { Category } from './practice-item.js';
+
+export const PER_PAGE = 2;
 
 export interface CatalogQuery {
-  query: string;
-  category: Category | 'all';
-  sort: SortKey;
-  page: number;
+  readonly query: string;
+  readonly category: Category | 'all';
+  readonly sort: SortKey;
+  readonly page: number;
 }
-
-export const PER_PAGE = 6;
 
 export const DEFAULT_QUERY: CatalogQuery = {
   query: '',
@@ -18,8 +18,8 @@ export const DEFAULT_QUERY: CatalogQuery = {
 };
 
 export interface Page<T> {
-  data: readonly T[];
-  page: number;
-  pages: number;
-  total: number;
+  readonly data: readonly T[];
+  readonly page: number;
+  readonly pages: number;
+  readonly total: number;
 }

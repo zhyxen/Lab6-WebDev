@@ -10,6 +10,7 @@ import {
   validateForm,
 } from './form-validation.js';
 import { categoryLabel, formatPrice } from './format.js';
+import { createMockService, readMockOptions } from './mock-service.js';
 import type { NewPracticeItem } from './types/practice-item.js';
 import type { ValidationContext } from './types/validation.js';
 import { RULES } from './validators.js';
@@ -20,6 +21,13 @@ const form = requireElement('[data-admin-create-form]', HTMLFormElement);
 const summaryEl = requireElement('[data-error-summary]', HTMLElement);
 const previewCardContainer = requireElement('[data-preview-card]', HTMLElement);
 const previewJsonEl = requireElement('[data-preview-json]', HTMLElement);
+const submitButton = requireElement('button[type="submit"]', HTMLButtonElement);
+
+const service = createMockService(
+  CATALOG_ITEMS,
+  [],
+  readMockOptions(window.location.search),
+);
 
 function getTodayIso(): string {
   return new Date().toISOString().slice(0, 10);
@@ -31,6 +39,14 @@ function buildContext(): ValidationContext {
     currentId: null,
     today: getTodayIso(),
   };
+}
+
+function showStatusMessage(message: string, isError: boolean): void {
+  summaryEl.hidden = false;
+  summaryEl.style.color = isError ? '#b91c1c' : '#15803d';
+  summaryEl.style.borderColor = isError ? '#b91c1c' : '#15803d';
+  summaryEl.textContent = message;
+  summaryEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function renderPreviewCard(item: NewPracticeItem): HTMLElement {
@@ -89,9 +105,11 @@ form.addEventListener('reset', () => {
   }
   summaryEl.hidden = true;
   summaryEl.replaceChildren();
+  summaryEl.style.color = '';
+  summaryEl.style.borderColor = '';
 });
 
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
   const validation = validateForm(form, RULE_MAP, buildContext, summaryEl);
@@ -113,7 +131,25 @@ form.addEventListener('submit', (event) => {
     return;
   }
 
-  const renderedCard = renderPreviewCard(parsed.item);
-  previewJsonEl.textContent = JSON.stringify(parsed.item, null, 2);
-  renderedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const originalText = submitButton.textContent ?? 'Додати елемент';
+  submitButton.disabled = true;
+  submitButton.textContent = 'Створення…';
+  summaryEl.hidden = true;
+
+  try {
+    const created = await service.createItem(parsed.item);
+    const renderedCard = renderPreviewCard(parsed.item);
+    previewJsonEl.textContent = JSON.stringify(created, null, 2);
+    showStatusMessage('Позицію успішно створено.', false);
+    renderedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : 'Не вдалося створити позицію. Спробуйте ще раз.';
+    showStatusMessage(`Помилка: ${message}`, true);
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalText;
+  }
 });
