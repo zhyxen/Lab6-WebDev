@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://zhyxen.github.io/Lab6-WebDev/sitemap.xml
