@@ -13,12 +13,22 @@
       <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
     </div>
 
-    <nav class="site-nav" aria-label="Основна навігація">
-      <a href="index.html" class="nav-link" aria-current="page">Каталог</a>
-      <a href="about.html" class="nav-link">Про проєкт</a>
-      <a href="admin.html" class="nav-link">Адміністрування</a>
-      <a href="#filter-query" class="nav-link">Пошук</a>
-      <a href="#feedback-section" class="nav-link">Відгуки</a>
+    <button
+      class="site-header__menu-button"
+      type="button"
+      popovertarget="site-nav"
+    >
+      Меню
+    </button>
+
+    <nav id="site-nav" class="site-nav" popover aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a href="index.html" class="nav-link" aria-current="page">Каталог</a></li>
+        <li><a href="about.html" class="nav-link">Про проєкт</a></li>
+        <li><a href="admin.html" class="nav-link">Адміністрування</a></li>
+        <li><a href="#filter-query" class="nav-link">Пошук</a></li>
+        <li><a href="#feedback-section" class="nav-link">Відгуки</a></li>
+      </ul>
     </nav>
 
     <form class="site-header__search" role="search" action="#" method="get">
