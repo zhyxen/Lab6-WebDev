@@ -18,7 +18,9 @@ export function parseFavorites(raw: string | null): Set<string> {
       return new Set();
     }
 
-    const ids = parsed.filter((item): item is string => typeof item === 'string');
+    const ids = parsed.filter(
+      (item): item is string => typeof item === 'string',
+    );
     return new Set(ids);
   } catch {
     return new Set();

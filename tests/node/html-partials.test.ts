@@ -39,7 +39,8 @@ describe('html-partials', () => {
   });
 
   it('markCurrentPage додає aria-current тільки потрібному посиланню', () => {
-    const nav = '<a href="index.html">Головна</a><a href="admin.html">Адмін</a>';
+    const nav =
+      '<a href="index.html">Головна</a><a href="admin.html">Адмін</a>';
     const marked = markCurrentPage(nav, 'admin.html');
     expect(marked).toBe(
       '<a href="index.html">Головна</a><a href="admin.html" aria-current="page">Адмін</a>',

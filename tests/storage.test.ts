@@ -38,9 +38,12 @@ describe('storage module', () => {
     ['не масив', '{"a":1}'],
     ['масив чисел', '[1,2]'],
     ['змішаний масив', '["a1", 2]'],
-  ])('повертає порожню множину для некоректного значення: %s', (_label, text) => {
-    expect(parseFavorites(text).size).toBe(0);
-  });
+  ])(
+    'повертає порожню множину для некоректного значення: %s',
+    (_label, text) => {
+      expect(parseFavorites(text).size).toBe(0);
+    },
+  );
 
   it.each([
     ['system', 'system'],

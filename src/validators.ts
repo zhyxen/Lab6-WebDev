@@ -25,10 +25,7 @@ export const validateCodeFormat: Validator = (value) => {
     : 'Код має відповідати формату PSY-101 (2–4 великі літери, дефіс, 2–4 цифри).';
 };
 
-export const validateTitleUnique: Validator = (
-  value,
-  context,
-) => {
+export const validateTitleUnique: Validator = (value, context) => {
   const normalized = value.trim().toLowerCase();
   if (!normalized) {
     return '';
@@ -41,10 +38,7 @@ export const validateTitleUnique: Validator = (
   return duplicate ? 'Позиція з такою назвою вже існує в каталозі.' : '';
 };
 
-export const validateCodeUnique: Validator = (
-  value,
-  context,
-) => {
+export const validateCodeUnique: Validator = (value, context) => {
   const normalized = value.trim().toUpperCase();
   if (!normalized) {
     return '';
@@ -68,10 +62,7 @@ export const validatePriceStep: Validator = (value) => {
   return '';
 };
 
-export const validateNotInFuture: Validator = (
-  value,
-  context,
-) => {
+export const validateNotInFuture: Validator = (value, context) => {
   if (!value) {
     return '';
   }

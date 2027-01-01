@@ -71,9 +71,7 @@ const service = createMockService(
 );
 
 const nextSignal = createLatestRequest();
-let state = readCatalogQuery(
-  new URLSearchParams(window.location.search),
-);
+let state = readCatalogQuery(new URLSearchParams(window.location.search));
 
 function syncUrl(query: CatalogQuery, replace = false): void {
   const qs = writeCatalogQuery(query);
