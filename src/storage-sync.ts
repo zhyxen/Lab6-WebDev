@@ -11,7 +11,9 @@ export type StorageSyncHandlers = {
   onThemeSync: (theme: Theme) => void;
 };
 
-export function subscribeStorageSync(handlers: StorageSyncHandlers): () => void {
+export function subscribeStorageSync(
+  handlers: StorageSyncHandlers,
+): () => void {
   const handleStorage = (event: StorageEvent) => {
     if (event.storageArea !== localStorage) {
       return;
