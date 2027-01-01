@@ -14,14 +14,14 @@ export function parseFavorites(raw: string | null): Set<string> {
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every((item): item is string => typeof item === 'string')
+    ) {
       return new Set();
     }
 
-    const ids = parsed.filter(
-      (item): item is string => typeof item === 'string',
-    );
-    return new Set(ids);
+    return new Set(parsed);
   } catch {
     return new Set();
   }
