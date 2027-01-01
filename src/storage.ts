@@ -1,41 +1,35 @@
 export const FAVORITES_KEY = 'usvidom:favorites:v1';
 export const THEME_KEY = 'usvidom:theme:v1';
 
-export type ThemePreference = 'system' | 'light' | 'dark';
+export type Theme = 'system' | 'light' | 'dark';
 
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === 'string')
-  );
+export function serializeFavorites(favorites: ReadonlySet<string>): string {
+  return JSON.stringify([...favorites].toSorted());
 }
 
-export function isThemePreference(value: unknown): value is ThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
-}
+export function parseFavorites(raw: string | null): Set<string> {
+  if (raw === null) {
+    return new Set();
+  }
 
-export function parseFavorites(text: string | null): ReadonlySet<string> {
-  if (text === null) return new Set();
   try {
-    const data: unknown = JSON.parse(text);
-    return isStringArray(data) ? new Set(data) : new Set();
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return new Set();
+    }
+
+    const ids = parsed.filter((item): item is string => typeof item === 'string');
+    return new Set(ids);
   } catch {
     return new Set();
   }
 }
 
-export function serializeFavorites(ids: ReadonlySet<string>): string {
-  return JSON.stringify([...ids].toSorted());
-}
-
-export function parseTheme(text: string | null): ThemePreference {
-  return isThemePreference(text) ? text : 'system';
-}
-
 export function toggleFavorite(
-  ids: ReadonlySet<string>,
+  favorites: ReadonlySet<string>,
   id: string,
-): ReadonlySet<string> {
-  const next = new Set(ids);
+): Set<string> {
+  const next = new Set(favorites);
   if (next.has(id)) {
     next.delete(id);
   } else {
@@ -44,42 +38,43 @@ export function toggleFavorite(
   return next;
 }
 
-export function readItem(storage: Storage, key: string): string | null {
+export function loadFavorites(storage: Storage): Set<string> {
   try {
-    return storage.getItem(key);
+    return parseFavorites(storage.getItem(FAVORITES_KEY));
   } catch {
-    return null;
+    return new Set();
   }
 }
 
-export function writeItem(
+export function saveFavorites(
   storage: Storage,
-  key: string,
-  value: string,
+  favorites: ReadonlySet<string>,
 ): boolean {
   try {
-    storage.setItem(key, value);
+    storage.setItem(FAVORITES_KEY, serializeFavorites(favorites));
     return true;
   } catch {
     return false;
   }
 }
 
-export function loadFavorites(storage: Storage): ReadonlySet<string> {
-  return parseFavorites(readItem(storage, FAVORITES_KEY));
+export function parseTheme(raw: string | null): Theme {
+  return raw === 'light' || raw === 'dark' ? raw : 'system';
 }
 
-export function saveFavorites(
-  storage: Storage,
-  ids: ReadonlySet<string>,
-): boolean {
-  return writeItem(storage, FAVORITES_KEY, serializeFavorites(ids));
+export function loadTheme(storage: Storage): Theme {
+  try {
+    return parseTheme(storage.getItem(THEME_KEY));
+  } catch {
+    return 'system';
+  }
 }
 
-export function loadTheme(storage: Storage): ThemePreference {
-  return parseTheme(readItem(storage, THEME_KEY));
-}
-
-export function saveTheme(storage: Storage, theme: ThemePreference): boolean {
-  return writeItem(storage, THEME_KEY, theme);
+export function saveTheme(storage: Storage, theme: Theme): boolean {
+  try {
+    storage.setItem(THEME_KEY, theme);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -18,6 +18,7 @@ import { NOTICES, readNotice } from './notice.js';
 import { readLinkTarget, renderPagination } from './pagination-view.js';
 import { REVIEWS_DATA } from './reviews-data.js';
 import { renderStats } from './stats.js';
+import { initThemeSwitcher } from './theme.js';
 import { DEFAULT_QUERY, type CatalogQuery } from './types/catalog-query.js';
 
 const RESULTS_FORMS = {
@@ -237,6 +238,7 @@ window.addEventListener('popstate', () => {
   void loadCatalog(state);
 });
 
+initThemeSwitcher();
 showNoticeFromUrl();
 if (filterElements) {
   fillFilterForm(filterElements, state);
