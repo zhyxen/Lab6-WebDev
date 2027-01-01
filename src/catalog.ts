@@ -15,6 +15,7 @@ export interface RenderCatalogOptions {
   readonly totalCount?: number;
   readonly query?: string;
   readonly category?: Category | 'all';
+  readonly favorites?: ReadonlySet<string>;
   readonly onReset?: (() => void) | null;
 }
 
@@ -81,6 +82,9 @@ export function renderCatalog(
   }
 
   const query = options.query ?? '';
-  const cards = items.map((item) => createCard(item, template, query));
+  const favorites = options.favorites;
+  const cards = items.map((item) =>
+    createCard(item, template, query, favorites?.has(item.id) ?? false),
+  );
   container.replaceChildren(...cards);
 }

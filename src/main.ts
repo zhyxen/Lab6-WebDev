@@ -18,6 +18,13 @@ import { NOTICES, readNotice } from './notice.js';
 import { readLinkTarget, renderPagination } from './pagination-view.js';
 import { REVIEWS_DATA } from './reviews-data.js';
 import { renderStats } from './stats.js';
+import {
+  FAVORITES_KEY,
+  THEME_KEY,
+  loadFavorites,
+  parseFavorites,
+  parseTheme,
+} from './storage.js';
 import { initThemeSwitcher } from './theme.js';
 import { DEFAULT_QUERY, type CatalogQuery } from './types/catalog-query.js';
 
@@ -140,6 +147,33 @@ function handleResetFilters(): void {
   applyQuery({ ...DEFAULT_QUERY });
 }
 
+function syncFavoritesCounterFromStorage(): void {
+  if (!favoritesEl) return;
+  let favorites: Set<string>;
+  try {
+    favorites = loadFavorites(localStorage);
+  } catch {
+    favorites = new Set();
+  }
+  favoritesEl.textContent = String(favorites.size);
+}
+
+function applyThemeFromStorage(rawValue: string | null): void {
+  const theme = parseTheme(rawValue);
+  if (theme === 'system') {
+    document.documentElement.removeAttribute('data-theme');
+  } else {
+    document.documentElement.dataset.theme = theme;
+  }
+
+  const radio = document.querySelector<HTMLInputElement>(
+    `input[name="theme"][value="${theme}"]`,
+  );
+  if (radio) {
+    radio.checked = true;
+  }
+}
+
 async function loadCatalog(currentState: CatalogQuery): Promise<void> {
   const signal = nextSignal();
   const requestSignal = withTimeout(signal, REQUEST_TIMEOUT_MS);
@@ -236,10 +270,25 @@ window.addEventListener('popstate', () => {
   void loadCatalog(state);
 });
 
+window.addEventListener('storage', (event) => {
+  if (event.storageArea !== localStorage) return;
+
+  if (event.key === FAVORITES_KEY) {
+    parseFavorites(event.newValue);
+    syncFavoritesCounterFromStorage();
+    void loadCatalog(state);
+  }
+
+  if (event.key === THEME_KEY) {
+    applyThemeFromStorage(event.newValue);
+  }
+});
+
 initThemeSwitcher();
 showNoticeFromUrl();
 if (filterElements) {
   fillFilterForm(filterElements, state);
 }
 initCatalogActions(catalogGrid, favoritesEl);
+syncFavoritesCounterFromStorage();
 void loadCatalog(state);

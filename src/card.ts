@@ -7,6 +7,7 @@ export function createCard(
   item: PracticeItem,
   template: HTMLTemplateElement,
   query = '',
+  isFavorite = false,
 ): HTMLElement {
   const fragment = document.importNode(template.content, true);
   const card = requireElement('.card', HTMLElement, fragment);
@@ -36,6 +37,11 @@ export function createCard(
     HTMLButtonElement,
     card,
   );
+  const favoriteBtn = requireElement(
+    '[data-action="favorite"]',
+    HTMLButtonElement,
+    card,
+  );
   const linkEl = requireElement('.card__link', HTMLAnchorElement, card);
 
   categoryEl.textContent = item.categoryLabel;
@@ -54,6 +60,9 @@ export function createCard(
   const descriptionId = `desc-${item.id}`;
   fullDescEl.id = descriptionId;
   toggleBtn.setAttribute('aria-controls', descriptionId);
+
+  favoriteBtn.setAttribute('aria-pressed', String(isFavorite));
+  favoriteBtn.textContent = isFavorite ? 'У вибраному' : 'У вибране';
 
   if (!item.inStock) {
     availabilityEl.textContent = 'Тимчасово немає вільних вікон';

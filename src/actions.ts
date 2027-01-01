@@ -1,5 +1,6 @@
 import { pluralize } from './format.js';
 import { isCardAction, type CardAction } from './guards.js';
+import { loadFavorites, saveFavorites } from './storage.js';
 
 const FAVORITES_FORMS = {
   one: 'позиція',
@@ -16,6 +17,25 @@ export function updateFavoritesCounter(
     return;
   }
   counterEl.textContent = `У вибраному ${pluralize(count, FAVORITES_FORMS)}`;
+}
+
+export function syncFavoriteButtonsInGrid(
+  gridEl: HTMLElement,
+  favoriteIds: ReadonlySet<string>,
+): void {
+  const buttons = gridEl.querySelectorAll<HTMLButtonElement>(
+    '[data-action="favorite"]',
+  );
+
+  for (const button of buttons) {
+    const card = button.closest('.card');
+    const id = card instanceof HTMLElement ? card.dataset.id : undefined;
+    if (!id) continue;
+
+    const isFavorite = favoriteIds.has(id);
+    button.setAttribute('aria-pressed', String(isFavorite));
+    button.textContent = isFavorite ? 'У вибраному' : 'У вибране';
+  }
 }
 
 function toggleFavorite(
@@ -39,6 +59,7 @@ function toggleFavorite(
     button.textContent = 'У вибраному';
   }
 
+  saveFavorites(localStorage, favoriteIds);
   updateFavoritesCounter(counterEl, favoriteIds.size);
 }
 
@@ -112,11 +133,27 @@ export function handleCatalogClick(
 export function initCatalogActions(
   gridEl: HTMLElement,
   counterEl: HTMLElement | null,
-): void {
-  const favoriteIds = new Set<string>();
+): {
+  replaceFavorites: (nextFavorites: Set<string>) => void;
+  syncButtons: () => void;
+} {
+  let favoriteIds = loadFavorites(localStorage);
 
   gridEl.addEventListener('click', (event) => {
     handleCatalogClick(event, gridEl, favoriteIds, counterEl);
   });
+
   updateFavoritesCounter(counterEl, favoriteIds.size);
+  syncFavoriteButtonsInGrid(gridEl, favoriteIds);
+
+  return {
+    replaceFavorites(nextFavorites: Set<string>) {
+      favoriteIds = nextFavorites;
+      updateFavoritesCounter(counterEl, favoriteIds.size);
+      syncFavoriteButtonsInGrid(gridEl, favoriteIds);
+    },
+    syncButtons() {
+      syncFavoriteButtonsInGrid(gridEl, favoriteIds);
+    },
+  };
 }
