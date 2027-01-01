@@ -71,7 +71,7 @@ const service = createMockService(
 );
 
 const nextSignal = createLatestRequest();
-let state: CatalogQuery = readCatalogQuery(
+let state = readCatalogQuery(
   new URLSearchParams(window.location.search),
 );
 

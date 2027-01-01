@@ -115,8 +115,7 @@ export function initCatalogActions(
 ): void {
   const favoriteIds = new Set<string>();
 
-  gridEl.addEventListener('click', (event) =>
-    handleCatalogClick(event, gridEl, favoriteIds, counterEl),
+  gridEl.addEventListener('click', (event) => { handleCatalogClick(event, gridEl, favoriteIds, counterEl); },
   );
   updateFavoritesCounter(counterEl, favoriteIds.size);
 }

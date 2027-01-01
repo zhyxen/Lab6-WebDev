@@ -26,8 +26,8 @@ export const validateCodeFormat: Validator = (value) => {
 };
 
 export const validateTitleUnique: Validator = (
-  value: string,
-  context: ValidationContext,
+  value,
+  context,
 ) => {
   const normalized = value.trim().toLowerCase();
   if (!normalized) {
@@ -42,8 +42,8 @@ export const validateTitleUnique: Validator = (
 };
 
 export const validateCodeUnique: Validator = (
-  value: string,
-  context: ValidationContext,
+  value,
+  context,
 ) => {
   const normalized = value.trim().toUpperCase();
   if (!normalized) {
@@ -69,8 +69,8 @@ export const validatePriceStep: Validator = (value) => {
 };
 
 export const validateNotInFuture: Validator = (
-  value: string,
-  context: ValidationContext,
+  value,
+  context,
 ) => {
   if (!value) {
     return '';
