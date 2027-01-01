@@ -25,21 +25,21 @@ export function matchesQuery(item: PracticeItem, query: string): boolean {
     return true;
   }
   const haystack = normalize(
-    `${item.title} ${item.summary} ${item.description} ${item.code}`
+    `${item.title} ${item.summary} ${item.description} ${item.code}`,
   );
   return haystack.includes(normalizedQuery);
 }
 
 export function filterByQuery(
   items: readonly PracticeItem[],
-  query: string
+  query: string,
 ): PracticeItem[] {
   return items.filter((item) => matchesQuery(item, query));
 }
 
 export function filterByCategory(
   items: readonly PracticeItem[],
-  category: Category | 'all'
+  category: Category | 'all',
 ): PracticeItem[] {
   if (category === 'all') {
     return [...items];
@@ -72,7 +72,7 @@ export function getComparator(sortKey: SortKey): Comparator<PracticeItem> {
 
 export function applyFilters(
   items: readonly PracticeItem[],
-  state: FilterState
+  state: FilterState,
 ): PracticeItem[] {
   const byCategory = filterByCategory(items, state.category);
   const byQuery = filterByQuery(byCategory, state.query);
@@ -128,7 +128,7 @@ function createEmptyCounts(): Record<Category, number> {
 }
 
 export function countByCategory(
-  items: readonly PracticeItem[]
+  items: readonly PracticeItem[],
 ): Record<Category, number> {
   const counts = createEmptyCounts();
   for (const item of items) {
@@ -139,14 +139,14 @@ export function countByCategory(
 
 export function findById<T extends { id: string }>(
   items: readonly T[],
-  id: string
+  id: string,
 ): T | undefined {
   return items.find((item) => item.id === id);
 }
 
 export function lookupItem(
   items: readonly PracticeItem[],
-  id: string | null
+  id: string | null,
 ): LookupResult {
   if (id === null || id.trim() === '') {
     return { status: 'not-found', id };

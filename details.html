@@ -1,57 +1,27 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Деталі спеціаліста — Психологічна студія «USVIDOM»</title>
-  <link rel="stylesheet" href="css/main.css">
-</head>
-<body>
-  <header class="site-header">
-    <div class="site-header__brand">
-      <h1 class="site-header__title">Психологічна студія «USVIDOM»</h1>
-      <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
-    </div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- include: theme-script.html -->
+    <title>Деталі спеціаліста — Психологічна студія «USVIDOM»</title>
+    <link rel="stylesheet" href="css/main.css" />
+  </head>
+  <body>
+    <!-- include: site-header.html -->
 
-    <button
-      class="site-header__menu-button"
-      type="button"
-      popovertarget="site-nav"
-    >
-      Меню
-    </button>
+    <main class="site-main">
+      <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
+        <a href="index.html">Каталог</a>
+        <span aria-hidden="true">/</span>
+        <span data-breadcrumb-current>Деталі позиції</span>
+      </nav>
 
-    <nav id="site-nav" class="site-nav" popover aria-label="Основна навігація">
-      <ul class="site-nav__list">
-        <li><a href="index.html" class="nav-link">Каталог</a></li>
-        <li><a href="about.html" class="nav-link">Про проєкт</a></li>
-        <li><a href="admin.html" class="nav-link">Адміністрування</a></li>
-        <li><a href="index.html#search-input" class="nav-link">Пошук</a></li>
-      </ul>
-    </nav>
+      <div data-details-container></div>
+    </main>
 
-    <form class="site-header__search" role="search" action="index.html" method="get">
-      <label for="search-input">Пошук</label>
-      <input id="search-input" name="q" type="search" placeholder="Пошук у студії...">
-      <button type="submit" class="btn">Знайти</button>
-    </form>
-  </header>
+    <!-- include: site-footer.html -->
 
-  <main class="site-main">
-    <nav class="breadcrumbs" aria-label="Навігаційний ланцюжок">
-      <a href="index.html">Каталог</a>
-      <span aria-hidden="true">/</span>
-      <span data-breadcrumb-current>Деталі позиції</span>
-    </nav>
-
-    <div data-details-container></div>
-  </main>
-
-  <footer class="site-footer">
-    <p>© 2026 Психологічна студія «USVIDOM», м. Буча</p>
-    <p>Індивідуальні сесії, групові практики та підтримка ментального здоров'я</p>
-  </footer>
-
-  <script type="module" src="js/details-page.js"></script>
-</body>
+    <script type="module" src="/src/details-page.ts"></script>
+  </body>
 </html>

@@ -10,7 +10,10 @@ const deleteButton = requireElement('[data-delete-button]', HTMLButtonElement);
 const titleInput = requireElement('#edit-title', HTMLInputElement);
 const priceInput = requireElement('#edit-price', HTMLInputElement);
 const summaryInput = requireElement('#edit-summary', HTMLInputElement);
-const descriptionInput = requireElement('#edit-description', HTMLTextAreaElement);
+const descriptionInput = requireElement(
+  '#edit-description',
+  HTMLTextAreaElement,
+);
 const stockInput = requireElement('#edit-stock', HTMLInputElement);
 
 const params = new URLSearchParams(window.location.search);
@@ -39,7 +42,9 @@ async function loadItem(): Promise<void> {
     stockInput.checked = item.inStock;
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : 'Не вдалося завантажити позицію.';
+      error instanceof Error
+        ? error.message
+        : 'Не вдалося завантажити позицію.';
     showStatus(`Помилка: ${message}`, true);
   }
 }
@@ -89,9 +94,7 @@ deleteButton.addEventListener('click', async () => {
     window.location.href = 'index.html?notice=deleted';
   } catch (error) {
     const message =
-      error instanceof Error
-        ? error.message
-        : 'Не вдалося видалити позицію.';
+      error instanceof Error ? error.message : 'Не вдалося видалити позицію.';
     showStatus(`Помилка: ${message}`, true);
     deleteButton.disabled = false;
     deleteButton.textContent = 'Видалити';

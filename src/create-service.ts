@@ -11,6 +11,10 @@ export function createService(source: DataSource): PracticeService {
     case 'api':
       return createHttpService(API_BASE_URL);
     case 'mock':
-      return createMockService(CATALOG_ITEMS, REVIEWS_DATA, DEFAULT_MOCK_OPTIONS);
+      return createMockService(
+        CATALOG_ITEMS,
+        REVIEWS_DATA,
+        DEFAULT_MOCK_OPTIONS,
+      );
   }
 }

@@ -1,83 +1,89 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Редагування позиції — Психологічна студія «USVIDOM»</title>
-  <link rel="stylesheet" href="css/main.css" />
-</head>
-<body>
-  <header class="site-header">
-    <div class="site-header__brand">
-      <a href="index.html" class="site-header__title">Психологічна студія «USVIDOM»</a>
-      <p class="site-header__subtitle">Простір тілесних практик, психотерапії та ментального здоров'я (м. Буча)</p>
-    </div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- include: theme-script.html -->
+    <title>Редагування позиції — Психологічна студія «USVIDOM»</title>
+    <link rel="stylesheet" href="css/main.css" />
+  </head>
+  <body>
+    <!-- include: site-header.html -->
 
-    <button
-      class="site-header__menu-button"
-      type="button"
-      popovertarget="site-nav"
-    >
-      Меню
-    </button>
+    <main class="main-content">
+      <h1>Редагування позиції</h1>
 
-    <nav id="site-nav" class="site-nav" popover aria-label="Головна навігація">
-      <ul class="site-nav__list">
-        <li><a href="index.html" class="nav-link">Каталог</a></li>
-        <li><a href="about.html" class="nav-link">Про проєкт</a></li>
-        <li><a href="admin.html" class="nav-link">Адміністрування</a></li>
-      </ul>
-    </nav>
-  </header>
+      <div class="error-summary" data-edit-status role="status" hidden></div>
 
-  <main class="main-content">
-    <h1>Редагування позиції</h1>
+      <form class="admin-form" data-edit-form>
+        <fieldset class="admin-form__group">
+          <legend>Оновлення даних позиції</legend>
 
-    <div
-      class="error-summary"
-      data-edit-status
-      role="status"
-      hidden
-    ></div>
+          <div class="form__field">
+            <label for="edit-title">ПІБ / Назва спеціаліста або послуги</label>
+            <input
+              id="edit-title"
+              name="title"
+              type="text"
+              required
+              minlength="3"
+              maxlength="120"
+            />
+          </div>
 
-    <form class="admin-form" data-edit-form>
-      <fieldset class="admin-form__group">
-        <legend>Оновлення даних позиції</legend>
+          <div class="form__field">
+            <label for="edit-price">Вартість сесії (грн)</label>
+            <input
+              id="edit-price"
+              name="price"
+              type="number"
+              required
+              min="100"
+              max="20000"
+              step="50"
+            />
+          </div>
 
-        <div class="form__field">
-          <label for="edit-title">ПІБ / Назва спеціаліста або послуги</label>
-          <input id="edit-title" name="title" type="text" required minlength="3" maxlength="120" />
+          <div class="form__field">
+            <label for="edit-summary">Короткий опис</label>
+            <input
+              id="edit-summary"
+              name="summary"
+              type="text"
+              required
+              minlength="10"
+              maxlength="240"
+            />
+          </div>
+
+          <div class="form__field">
+            <label for="edit-description">Повний опис</label>
+            <textarea
+              id="edit-description"
+              name="description"
+              required
+              minlength="15"
+              maxlength="1000"
+              rows="4"
+            ></textarea>
+          </div>
+
+          <div class="form__field form__field--checkbox">
+            <input id="edit-stock" name="inStock" type="checkbox" />
+            <label for="edit-stock">Є вільні вікна для запису</label>
+          </div>
+        </fieldset>
+
+        <div class="form__actions">
+          <button type="submit">Зберегти зміни</button>
+          <button type="button" data-delete-button>Видалити</button>
+          <a href="index.html">Назад до каталогу</a>
         </div>
+      </form>
+    </main>
 
-        <div class="form__field">
-          <label for="edit-price">Вартість сесії (грн)</label>
-          <input id="edit-price" name="price" type="number" required min="100" max="20000" step="50" />
-        </div>
+    <!-- include: site-footer.html -->
 
-        <div class="form__field">
-          <label for="edit-summary">Короткий опис</label>
-          <input id="edit-summary" name="summary" type="text" required minlength="10" maxlength="240" />
-        </div>
-
-        <div class="form__field">
-          <label for="edit-description">Повний опис</label>
-          <textarea id="edit-description" name="description" required minlength="15" maxlength="1000" rows="4"></textarea>
-        </div>
-
-        <div class="form__field form__field--checkbox">
-          <input id="edit-stock" name="inStock" type="checkbox" />
-          <label for="edit-stock">Є вільні вікна для запису</label>
-        </div>
-      </fieldset>
-
-      <div class="form__actions">
-        <button type="submit">Зберегти зміни</button>
-        <button type="button" data-delete-button>Видалити</button>
-        <a href="index.html">Назад до каталогу</a>
-      </div>
-    </form>
-  </main>
-
-  <script type="module" src="js/edit-page.js"></script>
-</body>
+    <script type="module" src="/src/edit-page.ts"></script>
+  </body>
 </html>

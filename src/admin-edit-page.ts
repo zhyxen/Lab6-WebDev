@@ -31,7 +31,9 @@ function validateEditField(form: HTMLFormElement, field: FormField): boolean {
   if (field.name === 'price' && field.value !== '') {
     const num = Number(field.value);
     if (!Number.isFinite(num) || num < 100 || num > 20000 || num % 50 !== 0) {
-      field.setCustomValidity('Вкажіть ціну від 100 до 20 000 грн з кроком 50.');
+      field.setCustomValidity(
+        'Вкажіть ціну від 100 до 20 000 грн з кроком 50.',
+      );
     }
   }
 
@@ -54,7 +56,10 @@ const summaryEl = requireElement('[data-error-summary]', HTMLElement);
 const previewSection = requireElement('[data-edit-preview]', HTMLElement);
 const previewJsonEl = requireElement('[data-preview-json]', HTMLElement);
 
-const lookup = lookupItem(CATALOG_ITEMS, readRequestedId(window.location.search));
+const lookup = lookupItem(
+  CATALOG_ITEMS,
+  readRequestedId(window.location.search),
+);
 
 if (lookup.status === 'not-found') {
   form.hidden = true;

@@ -21,8 +21,7 @@ export function buildRuleMap(
   rules: ValidationRulesMap,
 ): ReadonlyMap<string, readonly Validator[]> {
   const entries = Object.entries(rules).filter(
-    (entry): entry is [string, readonly Validator[]] =>
-      Array.isArray(entry[1]),
+    (entry): entry is [string, readonly Validator[]] => Array.isArray(entry[1]),
   );
   return new Map(entries);
 }
@@ -61,10 +60,7 @@ function getGroupContainer(field: FormField): HTMLElement | null {
   return container instanceof HTMLElement ? container : field.parentElement;
 }
 
-export function clearFieldError(
-  form: HTMLFormElement,
-  field: FormField,
-): void {
+export function clearFieldError(form: HTMLFormElement, field: FormField): void {
   field.setCustomValidity('');
   field.removeAttribute('aria-invalid');
 

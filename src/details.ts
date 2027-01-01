@@ -1,9 +1,6 @@
 import { createElement } from './dom.js';
 import { formatDate, formatPrice } from './format.js';
-import type {
-  PracticeFormatRow,
-  PracticeItem,
-} from './types/practice-item.js';
+import type { PracticeFormatRow, PracticeItem } from './types/practice-item.js';
 
 const PROJECT_NAME = 'Психологічна студія «USVIDOM»';
 
@@ -22,7 +19,12 @@ function createFormatsTable(
 
   const thead = createElement('thead');
   const headRow = createElement('tr');
-  const headers = ['Формат роботи', 'Тривалість', 'Вартість', 'Місце проведення'];
+  const headers = [
+    'Формат роботи',
+    'Тривалість',
+    'Вартість',
+    'Місце проведення',
+  ];
   for (const label of headers) {
     headRow.append(
       createElement('th', { text: label, attributes: { scope: 'col' } }),

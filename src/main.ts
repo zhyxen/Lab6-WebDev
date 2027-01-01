@@ -44,7 +44,8 @@ const statsEl = statsContainer instanceof HTMLElement ? statsContainer : null;
 const statusEl = resultsStatus instanceof HTMLElement ? resultsStatus : null;
 const paginationEl =
   paginationContainer instanceof HTMLElement ? paginationContainer : null;
-const noticeEl = noticeContainer instanceof HTMLElement ? noticeContainer : null;
+const noticeEl =
+  noticeContainer instanceof HTMLElement ? noticeContainer : null;
 
 const queryInput = filtersForm.elements.namedItem('query');
 const categorySelect = filtersForm.elements.namedItem('category');

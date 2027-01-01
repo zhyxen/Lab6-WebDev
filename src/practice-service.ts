@@ -19,7 +19,10 @@ export interface PracticeService {
     signal?: AbortSignal,
   ): Promise<readonly PracticeItem[]>;
   getReviews(itemId: string, signal?: AbortSignal): Promise<readonly Review[]>;
-  getPage(query: CatalogQuery, signal?: AbortSignal): Promise<Page<PracticeItem>>;
+  getPage(
+    query: CatalogQuery,
+    signal?: AbortSignal,
+  ): Promise<Page<PracticeItem>>;
   createItem(
     item: NewPracticeItem,
     signal?: AbortSignal,

@@ -1,4 +1,8 @@
-import type { ValidationContext, ValidationRulesMap, Validator } from './types/validation.js';
+import type {
+  ValidationContext,
+  ValidationRulesMap,
+  Validator,
+} from './types/validation.js';
 
 export function validateRequiredTrimmed(message: string): Validator {
   return (value) => (value.trim() === '' ? message : '');
@@ -23,7 +27,7 @@ export const validateCodeFormat: Validator = (value) => {
 
 export const validateTitleUnique: Validator = (
   value: string,
-  context: ValidationContext
+  context: ValidationContext,
 ) => {
   const normalized = value.trim().toLowerCase();
   if (!normalized) {
@@ -32,14 +36,14 @@ export const validateTitleUnique: Validator = (
   const duplicate = context.items.some(
     (item) =>
       item.id !== context.currentId &&
-      item.title.trim().toLowerCase() === normalized
+      item.title.trim().toLowerCase() === normalized,
   );
   return duplicate ? 'Позиція з такою назвою вже існує в каталозі.' : '';
 };
 
 export const validateCodeUnique: Validator = (
   value: string,
-  context: ValidationContext
+  context: ValidationContext,
 ) => {
   const normalized = value.trim().toUpperCase();
   if (!normalized) {
@@ -48,7 +52,7 @@ export const validateCodeUnique: Validator = (
   const duplicate = context.items.some(
     (item) =>
       item.id !== context.currentId &&
-      item.code.trim().toUpperCase() === normalized
+      item.code.trim().toUpperCase() === normalized,
   );
   return duplicate ? 'Такий код позиції вже використовується.' : '';
 };
@@ -66,7 +70,7 @@ export const validatePriceStep: Validator = (value) => {
 
 export const validateNotInFuture: Validator = (
   value: string,
-  context: ValidationContext
+  context: ValidationContext,
 ) => {
   if (!value) {
     return '';

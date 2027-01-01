@@ -1,7 +1,4 @@
-import {
-  DEFAULT_QUERY,
-  type CatalogQuery,
-} from './types/catalog-query.js';
+import { DEFAULT_QUERY, type CatalogQuery } from './types/catalog-query.js';
 import type { SortKey } from './types/filter-state.js';
 import type { Category } from './types/practice-item.js';
 

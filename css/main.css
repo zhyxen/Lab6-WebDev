@@ -5,7 +5,9 @@
 }
 
 @layer reset {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
@@ -21,15 +23,15 @@
   :root {
     color-scheme: light dark;
 
-    --color-bg: light-dark(#F8F9FA, #12181B);
-    --color-surface: light-dark(#FFFFFF, #1E272C);
-    --color-text: light-dark(#2D3748, #E2E8F0);
-    --color-text-muted: light-dark(#718096, #A0AEC0);
-    --color-primary: light-dark(#3B7A57, #52B788);
-    --color-primary-hover: light-dark(#2D5E43, #74C69D);
-    --color-border: light-dark(#E2E8F0, #2D7A57);
-    --color-error: light-dark(#E53E3E, #FC8181);
-    --color-skeleton: light-dark(#E2E8F0, #2A353B);
+    --color-bg: light-dark(#f8f9fa, #12181b);
+    --color-surface: light-dark(#ffffff, #1e272c);
+    --color-text: light-dark(#2d3748, #e2e8f0);
+    --color-text-muted: light-dark(#718096, #a0aec0);
+    --color-primary: light-dark(#3b7a57, #52b788);
+    --color-primary-hover: light-dark(#2d5e43, #74c69d);
+    --color-border: light-dark(#e2e8f0, #2d7a57);
+    --color-error: light-dark(#e53e3e, #fc8181);
+    --color-skeleton: light-dark(#e2e8f0, #2a353b);
     --color-shine: light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
 
     --font-family-base: 'Roboto', sans-serif;
@@ -53,6 +55,14 @@
     --stagger-step: 40ms;
   }
 
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     :root {
       --duration-fast: 0ms;
@@ -73,9 +83,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
-      "header"
-      "main"
-      "footer";
+      'header'
+      'main'
+      'footer';
     min-block-size: 100dvh;
     background-color: var(--color-bg);
     color: var(--color-text);
@@ -127,9 +137,9 @@
       background-color var(--duration-fast) var(--ease-out);
   }
 
-  .nav-link[aria-current="page"],
-  .site-nav a[aria-current="page"],
-  .pagination a[aria-current="page"] {
+  .nav-link[aria-current='page'],
+  .site-nav a[aria-current='page'],
+  .pagination a[aria-current='page'] {
     color: var(--color-primary);
     font-weight: bold;
     border-bottom: 2px solid var(--color-primary);
@@ -306,6 +316,68 @@
     white-space: nowrap;
   }
 
+  /* Перемикач теми (system / light / dark) */
+  .theme-switcher {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+  }
+
+  .theme-switcher__legend {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .theme-switcher__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .theme-switcher__option input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .theme-switcher__label {
+    padding: 0.3rem 0.65rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-text);
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+
+  .theme-switcher__option:has(input[type='radio']:checked)
+    .theme-switcher__label {
+    background-color: var(--color-primary);
+    color: var(--color-surface);
+    font-weight: 600;
+  }
+
+  .theme-switcher__option:has(input[type='radio']:focus-visible)
+    .theme-switcher__label {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
   .breadcrumbs {
     display: flex;
     flex-wrap: wrap;
@@ -446,7 +518,7 @@
     min-inline-size: 0;
   }
 
-  .catalog__grid[aria-busy="true"] {
+  .catalog__grid[aria-busy='true'] {
     opacity: 0.75;
     transition: opacity var(--duration-fast) var(--ease-out);
   }
@@ -475,10 +547,15 @@
   }
 
   .card-skeleton::after {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, var(--color-shine), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-shine),
+      transparent
+    );
     translate: -100% 0;
     animation: shimmer 1.2s linear infinite;
   }
@@ -586,7 +663,7 @@
     box-shadow: 0 0 0 2px rgb(59 122 87 / 0.2);
   }
 
-  .card[data-in-stock="false"] {
+  .card[data-in-stock='false'] {
     opacity: 0.85;
   }
 
@@ -707,7 +784,7 @@
   }
 
   .btn:disabled,
-  .btn[aria-disabled="true"] {
+  .btn[aria-disabled='true'] {
     opacity: 0.6;
     cursor: not-allowed;
   }
@@ -723,14 +800,14 @@
     }
   }
 
-  [data-action="favorite"][aria-pressed="true"] {
+  [data-action='favorite'][aria-pressed='true'] {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-surface);
     font-weight: 600;
   }
 
-  [data-action="toggle-description"][aria-expanded="true"] {
+  [data-action='toggle-description'][aria-expanded='true'] {
     border-color: var(--color-primary);
     color: var(--color-primary);
     font-weight: 600;
@@ -853,7 +930,7 @@
   }
 
   .catalog__grid::before {
-    content: "";
+    content: '';
     grid-column: 1 / -1;
     block-size: 2px;
     background-color: var(--color-border);
@@ -982,7 +1059,7 @@
     color: var(--color-text);
   }
 
-  .form__field input:not([type="checkbox"]):not([type="radio"]),
+  .form__field input:not([type='checkbox']):not([type='radio']),
   .form__field select,
   .form__field textarea {
     width: 100%;
@@ -1006,7 +1083,7 @@
     box-shadow: 0 0 0 3px rgba(47, 111, 85, 0.16);
   }
 
-  .form__field [aria-invalid="true"] {
+  .form__field [aria-invalid='true'] {
     border-color: var(--color-error);
     background-color: rgba(201, 42, 42, 0.06);
   }
@@ -1026,7 +1103,7 @@
   }
 
   .form__error:not(:empty)::before {
-    content: "⚠ ";
+    content: '⚠ ';
   }
 
   .error-summary {
@@ -1080,12 +1157,12 @@
     scale: 0.97;
   }
 
-  .form__actions button[type="submit"] {
+  .form__actions button[type='submit'] {
     background: var(--color-primary);
     color: #ffffff;
   }
 
-  .form__actions button[type="reset"] {
+  .form__actions button[type='reset'] {
     background: var(--color-surface);
     color: var(--color-primary);
   }

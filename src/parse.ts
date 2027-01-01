@@ -27,7 +27,9 @@ export function isPracticeOption(value: unknown): value is PracticeOption {
   );
 }
 
-export function isPracticeFormatRow(value: unknown): value is PracticeFormatRow {
+export function isPracticeFormatRow(
+  value: unknown,
+): value is PracticeFormatRow {
   if (!isRecord(value)) return false;
   return (
     typeof value.name === 'string' &&
@@ -117,7 +119,9 @@ export interface RawPageResponse {
 }
 
 function isNullableNumber(value: unknown): value is number | null {
-  return value === null || (typeof value === 'number' && Number.isFinite(value));
+  return (
+    value === null || (typeof value === 'number' && Number.isFinite(value))
+  );
 }
 
 export function isPageResponse(value: unknown): value is RawPageResponse {

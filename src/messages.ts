@@ -44,7 +44,8 @@ const NATIVE_VALIDITY_MESSAGES: Readonly<
     return `Значення не може бути більшим за ${max}`;
   },
   stepMismatch: (field) => {
-    const step = field instanceof HTMLInputElement && field.step ? field.step : '1';
+    const step =
+      field instanceof HTMLInputElement && field.step ? field.step : '1';
     return `Оберіть значення з кроком ${step}`;
   },
   typeMismatch: (field) => {

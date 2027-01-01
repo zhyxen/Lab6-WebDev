@@ -267,7 +267,8 @@ if (form) {
           targetId: control.id || '',
           label: getFieldLabel(control),
           message:
-            control.validationMessage || 'Перевірте коректність заповнення поля.',
+            control.validationMessage ||
+            'Перевірте коректність заповнення поля.',
         });
       }
     }

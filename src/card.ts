@@ -20,8 +20,16 @@ export function createCard(
   const dateEl = requireElement('.card__date', HTMLTimeElement, card);
   const titleEl = requireElement('.card__title', HTMLHeadingElement, card);
   const summaryEl = requireElement('.card__summary', HTMLElement, card);
-  const fullDescEl = requireElement('.card__full-description', HTMLElement, card);
-  const availabilityEl = requireElement('.card__availability', HTMLElement, card);
+  const fullDescEl = requireElement(
+    '.card__full-description',
+    HTMLElement,
+    card,
+  );
+  const availabilityEl = requireElement(
+    '.card__availability',
+    HTMLElement,
+    card,
+  );
   const priceEl = requireElement('.card__price', HTMLDataElement, card);
   const toggleBtn = requireElement(
     '[data-action="toggle-description"]',

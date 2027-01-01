@@ -12,7 +12,7 @@ export interface LoadedDetails {
 export async function loadDetails(
   service: PracticeService,
   id: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<LoadedDetails> {
   const [itemResult, reviewsResult, listResult] = await Promise.allSettled([
     service.getItem(id, signal),
@@ -32,7 +32,7 @@ export async function loadDetails(
   const related =
     listResult.status === 'fulfilled'
       ? listResult.value.filter(
-          (p) => p.id !== item.id && p.category === item.category
+          (p) => p.id !== item.id && p.category === item.category,
         )
       : [];
 

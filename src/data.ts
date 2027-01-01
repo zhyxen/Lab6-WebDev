@@ -58,7 +58,11 @@ export const CATALOG_ITEMS: readonly PracticeItem[] = [
     imageSrc: 'images/vladislava.jpg',
     imageAlt: 'Владислава — ведуча тілесних практик у студії USVIDOM',
     options: [
-      { durationMinutes: 60, price: 1200, formatLabel: 'Індивідуальна практика' },
+      {
+        durationMinutes: 60,
+        price: 1200,
+        formatLabel: 'Індивідуальна практика',
+      },
     ],
     formats: [
       {
